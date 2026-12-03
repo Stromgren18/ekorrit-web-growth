@@ -146,7 +146,7 @@ export async function sparaJson(
       const { error } = await supabase
         .from(tabell)
         .upsert({ [nyckelKolumn]: nyckel, [vardeKolumn]: varde }, { onConflict: nyckelKolumn });
-      return error ? { ok: false, fel: error.message } : { ok: true };
+      return error ? { ok: false, fel: begripligtFel(error.message) } : { ok: true };
     } catch (e) {
       return { ok: false, fel: e instanceof Error ? e.message : "Okänt fel" };
     }
