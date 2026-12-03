@@ -1,4 +1,4 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, useHydrated } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowLeft, Calendar } from "lucide-react";
 
@@ -8,14 +8,19 @@ import { aktuelltQuery } from "@/lib/content/aktuellt";
 import type { Artikel } from "@/content/aktuellt";
 
 export const Route = createFileRoute("/aktuellt/$slug")({
-  loader: async ({ params, context }) => {
+  // ?forhandsvisning=1: adminpanelens förhandsgranskning. Ett osparat utkast finns bara
+  // i webbläsaren, så servern får inte svara 404 innan utkastet hunnit läsas in.
+  validateSearch: (search: Record<string, unknown>): { forhandsvisning?: 1 } =>
+    search["forhandsvisning"] === 1 || search["forhandsvisning"] === "1" ? { forhandsvisning: 1 } : {},
+  loaderDeps: ({ search }) => ({ forhandsvisning: search.forhandsvisning }),
+  loader: async ({ params, context, deps }) => {
     const alla = await context.queryClient.ensureQueryData(aktuelltQuery());
-    const artikel = alla.find((a) => a.slug === params.slug);
-    if (!artikel) throw notFound();
+    const artikel = alla.find((a) => a.slug === params.slug) ?? null;
+    if (!artikel && !deps.forhandsvisning) throw notFound();
     return { artikel };
   },
   head: ({ params, loaderData }) => {
-    if (!loaderData) {
+    if (!loaderData?.artikel) {
       return {
         meta: [{ title: "Artikeln hittades inte | Ekorrit AB" }, { name: "robots", content: "noindex" }],
       };
@@ -50,7 +55,12 @@ export const Route = createFileRoute("/aktuellt/$slug")({
       ],
     };
   },
-  notFoundComponent: () => (
+  notFoundComponent: () => <ArtikelSaknas />,
+  component: ArtikelPage,
+});
+
+function ArtikelSaknas() {
+  return (
     <div className="mx-auto max-w-3xl px-4 py-24 text-center">
       <h1 className="text-3xl">Artikeln hittades inte</h1>
       <p className="mt-3 text-muted-foreground">Länken kan vara gammal eller felstavad.</p>
@@ -58,15 +68,26 @@ export const Route = createFileRoute("/aktuellt/$slug")({
         <Link to="/aktuellt">Till Aktuellt</Link>
       </Button>
     </div>
-  ),
-  component: ArtikelPage,
-});
+  );
+}
 
 function ArtikelPage() {
   const { artikel: laddad } = Route.useLoaderData();
+  const { slug } = Route.useParams();
   const { data: alla } = useSuspenseQuery(aktuelltQuery());
-  // Listan innehåller eventuella förhandsgranskningsutkast – den vinner.
-  const artikel = alla.find((a) => a.slug === laddad.slug) ?? laddad;
+  const hydrerad = useHydrated();
+  // Efter inläsning i webbläsaren innehåller listan eventuella förhandsgranskningsutkast – den vinner.
+  const artikel = (hydrerad ? alla.find((a) => a.slug === slug) : undefined) ?? laddad;
+
+  if (!artikel) {
+    return hydrerad ? (
+      <ArtikelSaknas />
+    ) : (
+      <p className="mx-auto max-w-3xl px-4 py-24 text-center text-muted-foreground">
+        Förhandsgranskningen laddas…
+      </p>
+    );
+  }
   const relaterade = alla.filter((a) => a.slug !== artikel.slug).slice(0, 3);
   const stycken = artikel.content.split("\n\n").filter(Boolean);
 

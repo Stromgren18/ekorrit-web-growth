@@ -14,3 +14,5 @@
 - Generated customer-case images are bundled imports in the reference seed data; existing content merging supplies them only when no customer image is set, preserving editorial replacements.
 - Header navigation uses a separate grouped configuration from the flat footer links, retaining existing page URLs while supporting desktop dropdowns and mobile expandable groups.
 - Local office landing pages share a presentation component and static per-city copy/metadata; contact details use the existing site settings so editorial changes remain consistent.
+- Public detail routes that admin previews open (/aktuellt/$slug, /tjanster/$slug) accept ?forhandsvisning=1 and skip the server notFound, because unsaved drafts live only in browser sessionStorage and must render after hydration.
+- Admin saves to Supabase call .select() and treat zero returned rows as a failure, so writes silently blocked by row-level security never show as saved.

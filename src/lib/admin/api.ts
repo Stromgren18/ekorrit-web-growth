@@ -34,6 +34,17 @@ export async function listaRader(sektion: Sektion): Promise<Rad[]> {
 }
 
 /** Sparar en rad: uppdaterar befintlig eller skapar ny. */
+/** Översätter vanliga databasfel till text som personalen förstår. */
+function begripligtFel(fel: string): string {
+  if (/row-level security|permission denied/i.test(fel)) {
+    return "Kontot saknar behörighet att spara. Logga ut och logga in igen med admin-kontot.";
+  }
+  if (/jwt expired|invalid jwt/i.test(fel)) {
+    return "Inloggningen har gått ut. Logga in igen och försök på nytt.";
+  }
+  return fel;
+}
+
 export async function sparaRad(
   sektion: Sektion,
   rad: Rad,
@@ -43,10 +54,19 @@ export async function sparaRad(
   if (isSupabaseConfigured && supabase) {
     try {
       const { id, ...falt } = rad;
-      const { error } = nyRad
-        ? await supabase.from(tabell).insert(falt)
-        : await supabase.from(tabell).update(falt).eq("id", id);
-      return error ? { ok: false, fel: error.message } : { ok: true };
+      // .select() gör att en sparning som databasens behörighetsregler tyst
+      // stoppar (0 rader) upptäcks i stället för att visas som "Sparat!".
+      const { data, error } = nyRad
+        ? await supabase.from(tabell).insert(falt).select("id")
+        : await supabase.from(tabell).update(falt).eq("id", id).select("id");
+      if (error) return { ok: false, fel: begripligtFel(error.message) };
+      if (!data || data.length === 0) {
+        return {
+          ok: false,
+          fel: "Ändringen sparades inte. Du kan ha blivit utloggad – logga ut, logga in igen och försök på nytt.",
+        };
+      }
+      return { ok: true };
     } catch (e) {
       return { ok: false, fel: e instanceof Error ? e.message : "Okänt fel" };
     }

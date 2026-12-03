@@ -1,4 +1,4 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, useHydrated } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowLeft, Check } from "lucide-react";
 
@@ -7,14 +7,18 @@ import { CtaSection } from "@/components/site/Sections";
 import { tjansterQuery } from "@/lib/content/tjanster";
 
 export const Route = createFileRoute("/tjanster/$slug")({
-  loader: async ({ params, context }) => {
+  // ?forhandsvisning=1: osparade utkast finns bara i webbläsaren – inget 404 från servern.
+  validateSearch: (search: Record<string, unknown>): { forhandsvisning?: 1 } =>
+    search["forhandsvisning"] === 1 || search["forhandsvisning"] === "1" ? { forhandsvisning: 1 } : {},
+  loaderDeps: ({ search }) => ({ forhandsvisning: search.forhandsvisning }),
+  loader: async ({ params, context, deps }) => {
     const lista = await context.queryClient.ensureQueryData(tjansterQuery());
-    const tjanst = lista.find((t) => t.slug === params.slug);
-    if (!tjanst) throw notFound();
+    const tjanst = lista.find((t) => t.slug === params.slug) ?? null;
+    if (!tjanst && !deps.forhandsvisning) throw notFound();
     return { tjanst };
   },
   head: ({ params, loaderData }) => {
-    if (!loaderData) {
+    if (!loaderData?.tjanst) {
       return {
         meta: [{ title: "Tjänsten hittades inte | Ekorrit AB" }, { name: "robots", content: "noindex" }],
       };
@@ -46,22 +50,38 @@ export const Route = createFileRoute("/tjanster/$slug")({
       ],
     };
   },
-  notFoundComponent: () => (
+  notFoundComponent: () => <TjanstSaknas />,
+  component: TjanstPage,
+});
+
+function TjanstSaknas() {
+  return (
     <div className="mx-auto max-w-3xl px-4 py-24 text-center">
       <h1 className="text-3xl">Tjänsten hittades inte</h1>
       <Button asChild className="mt-6 rounded-full">
         <Link to="/tjanster">Till alla tjänster</Link>
       </Button>
     </div>
-  ),
-  component: TjanstPage,
-});
+  );
+}
 
 function TjanstPage() {
   const { tjanst: laddad } = Route.useLoaderData();
+  const { slug } = Route.useParams();
   const { data: lista } = useSuspenseQuery(tjansterQuery());
-  // Listan innehåller eventuella förhandsgranskningsutkast – den vinner.
-  const tjanst = lista.find((t) => t.slug === laddad.slug) ?? laddad;
+  const hydrerad = useHydrated();
+  // Efter inläsning i webbläsaren innehåller listan eventuella förhandsgranskningsutkast – den vinner.
+  const tjanst = (hydrerad ? lista.find((t) => t.slug === slug) : undefined) ?? laddad;
+
+  if (!tjanst) {
+    return hydrerad ? (
+      <TjanstSaknas />
+    ) : (
+      <p className="mx-auto max-w-3xl px-4 py-24 text-center text-muted-foreground">
+        Förhandsgranskningen laddas…
+      </p>
+    );
+  }
 
   return (
     <>

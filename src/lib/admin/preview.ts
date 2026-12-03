@@ -94,7 +94,8 @@ export function appliceraUtkast<T>(tabell: string, lista: T[]): T[] {
   // Demodata saknar ibland id – fall tillbaka på slug eller rubrikliknande fält.
   const idAv = (rad: T) => {
     const r = rad as Record<string, unknown>;
-    return String(r["id"] ?? r["slug"] ?? r["company_name"] ?? r["question"] ?? r["title"] ?? r["name"] ?? "");
+    // `||` så att nya utkast med tomt id ("") faller vidare till slug/rubrik.
+    return String(r["id"] || r["slug"] || r["company_name"] || r["question"] || r["title"] || r["name"] || "");
   };
   const perId = new Map(utkast.map((u) => [idAv(u), u]));
   const sammanslagen = lista.map((rad) => perId.get(idAv(rad)) ?? rad);
