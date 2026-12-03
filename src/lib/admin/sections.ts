@@ -103,7 +103,12 @@ export const SEKTIONER: Sektion[] = [
       },
       { nyckel: "excerpt", label: "Ingress", typ: "textarea", krav: true },
       { nyckel: "content", label: "Brödtext", typ: "textarea", krav: true, hjalp: "Tom rad = nytt stycke." },
-      { nyckel: "image_url", label: "Bild", typ: "image" },
+      {
+        nyckel: "image_url",
+        label: "Bild",
+        typ: "image",
+        hjalp: "Lämna fältet tomt så används Ekorrits standardbild.",
+      },
       { nyckel: "category", label: "Kategori", typ: "select", alternativ: [...AKTUELLT_KATEGORIER] },
       { nyckel: "published_at", label: "Publiceringsdatum", typ: "date", krav: true },
     ],

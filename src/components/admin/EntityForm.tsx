@@ -33,13 +33,20 @@ type Props = {
   falt: Falt[];
   rad: Rad;
   onAndra: (nyckel: string, varde: unknown) => void;
+  faltFel?: Record<string, string>;
 };
 
-export function FaltForm({ falt, rad, onAndra }: Props) {
+export function FaltForm({ falt, rad, onAndra, faltFel = {} }: Props) {
   return (
     <div className="space-y-5">
       {falt.map((f) => (
-        <FaltRad key={f.nyckel} falt={f} varde={rad[f.nyckel]} onAndra={onAndra} />
+        <FaltRad
+          key={f.nyckel}
+          falt={f}
+          varde={rad[f.nyckel]}
+          onAndra={onAndra}
+          felmeddelande={faltFel[f.nyckel] ?? null}
+        />
       ))}
     </div>
   );
@@ -49,10 +56,12 @@ function FaltRad({
   falt,
   varde,
   onAndra,
+  felmeddelande,
 }: {
   falt: Falt;
   varde: unknown;
   onAndra: (nyckel: string, varde: unknown) => void;
+  felmeddelande: string | null;
 }) {
   const filRef = useRef<HTMLInputElement>(null);
   const [laddar, setLaddar] = useState(false);
@@ -81,10 +90,18 @@ function FaltRad({
             id={falt.nyckel}
             value={String(varde ?? "")}
             required={falt.krav}
+            aria-invalid={felmeddelande ? true : undefined}
+            aria-describedby={felmeddelande ? `${falt.nyckel}-fel` : undefined}
             onChange={(e) => onAndra(falt.nyckel, e.target.value)}
             className="rounded-xl"
           />
-          {falt.hjalp ? <p className="text-xs text-muted-foreground">{falt.hjalp}</p> : null}
+          {felmeddelande ? (
+            <p id={`${falt.nyckel}-fel`} role="alert" className="text-xs text-destructive">
+              {felmeddelande}
+            </p>
+          ) : falt.hjalp ? (
+            <p className="text-xs text-muted-foreground">{falt.hjalp}</p>
+          ) : null}
         </div>
       );
 
@@ -96,11 +113,19 @@ function FaltRad({
             id={falt.nyckel}
             value={String(varde ?? "")}
             required={falt.krav}
+            aria-invalid={felmeddelande ? true : undefined}
+            aria-describedby={felmeddelande ? `${falt.nyckel}-fel` : undefined}
             rows={falt.nyckel === "content" ? 10 : 4}
             onChange={(e) => onAndra(falt.nyckel, e.target.value)}
             className="rounded-xl"
           />
-          {falt.hjalp ? <p className="text-xs text-muted-foreground">{falt.hjalp}</p> : null}
+          {felmeddelande ? (
+            <p id={`${falt.nyckel}-fel`} role="alert" className="text-xs text-destructive">
+              {felmeddelande}
+            </p>
+          ) : falt.hjalp ? (
+            <p className="text-xs text-muted-foreground">{falt.hjalp}</p>
+          ) : null}
         </div>
       );
 
@@ -113,9 +138,16 @@ function FaltRad({
             type="date"
             value={String(varde ?? "").slice(0, 10)}
             required={falt.krav}
+            aria-invalid={felmeddelande ? true : undefined}
+            aria-describedby={felmeddelande ? `${falt.nyckel}-fel` : undefined}
             onChange={(e) => onAndra(falt.nyckel, e.target.value)}
             className="rounded-xl"
           />
+          {felmeddelande ? (
+            <p id={`${falt.nyckel}-fel`} role="alert" className="text-xs text-destructive">
+              {felmeddelande}
+            </p>
+          ) : null}
         </div>
       );
 
@@ -234,6 +266,7 @@ function FaltRad({
           />
           {info ? <p className="text-xs font-medium text-primary">✓ {info}</p> : null}
           {fel ? <p className="text-xs text-destructive">{fel}</p> : null}
+          {falt.hjalp ? <p className="text-xs text-muted-foreground">{falt.hjalp}</p> : null}
           <p className="text-xs text-muted-foreground">
             Bilder krymps automatiskt till max 1920 px och sparas i ett lätt format.
           </p>

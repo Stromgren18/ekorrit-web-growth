@@ -23,6 +23,12 @@ import { arAdmin } from "@/lib/admin/auth";
 import { radIdentitet, sparaUtkast, tabortUtkast } from "@/lib/admin/preview";
 import { hittaSektion, SEKTIONER } from "@/lib/admin/sections";
 import {
+  forberedArtikel,
+  nyArtikelVarden,
+  uniktSlug,
+  valideraFalt,
+} from "@/lib/admin/articleForm";
+import {
   listaRader,
   sparaRad,
   sidNycklar,
@@ -74,6 +80,7 @@ function TabellVy({ sektion }: { sektion: NonNullable<ReturnType<typeof hittaSek
   const [sparar, setSparar] = useState(false);
   const [bekraftaRadering, setBekraftaRadering] = useState(false);
   const [meddelande, setMeddelande] = useState<string | null>(null);
+  const [faltFel, setFaltFel] = useState<Record<string, string>>({});
   const [visarForhandsvisning, setVisarForhandsvisning] = useState(false);
   const [forhandsVersion, setForhandsVersion] = useState(0);
   const uppdateraSajt = useUppdateraSajt();
@@ -83,6 +90,7 @@ function TabellVy({ sektion }: { sektion: NonNullable<ReturnType<typeof hittaSek
     setRedigerar(null);
     setOriginal(null);
     setNyRad(false);
+    setFaltFel({});
     setVisarForhandsvisning(false);
   };
   useAdminEditor({
@@ -138,17 +146,48 @@ function TabellVy({ sektion }: { sektion: NonNullable<ReturnType<typeof hittaSek
   }
 
   async function spara(rad: Rad, arNy: boolean) {
+    const arArtikel = sektion.nyckel === "aktuellt";
+    const attSpara = (arArtikel ? forberedArtikel(rad) : rad) as Rad;
+    const nyaFel = valideraFalt(sektion.falt ?? [], attSpara);
+
+    if (arArtikel && !nyaFel["slug"]) {
+      const slug = String(attSpara["slug"] ?? "");
+      const finnsRedan = (rader ?? []).some(
+        (befintlig) =>
+          befintlig.id !== attSpara.id &&
+          String(befintlig["slug"] ?? "").trim().toLowerCase() === slug.toLowerCase(),
+      );
+      if (finnsRedan) nyaFel["slug"] = "Länknamnet används redan. Välj ett annat.";
+    }
+
+    if (Object.keys(nyaFel).length > 0) {
+      setRedigerar(attSpara);
+      setFaltFel(nyaFel);
+      setMeddelande("Kontrollera de markerade fälten innan du sparar.");
+      const forstaFalt = Object.keys(nyaFel)[0];
+      if (forstaFalt) {
+        requestAnimationFrame(() => document.getElementById(forstaFalt)?.focus());
+      }
+      return;
+    }
+
     setSparar(true);
     setMeddelande(null);
-    const res = await sparaRad(sektion, rad, arNy);
+    setFaltFel({});
+    const res = await sparaRad(sektion, attSpara, arNy);
     setSparar(false);
     if (!res.ok) {
-      setMeddelande(`Kunde inte spara: ${res.fel}`);
+      if (res.fel?.includes("aktuellt_slug_key")) {
+        setFaltFel({ slug: "Länknamnet används redan. Välj ett annat." });
+        setMeddelande("Kontrollera länknamnet innan du sparar.");
+      } else {
+        setMeddelande(`Kunde inte spara: ${res.fel}`);
+      }
       return;
     }
     setRader(await listaRader(sektion));
     if (tabell) {
-      tabortUtkast(tabell, radIdentitet(rad));
+      tabortUtkast(tabell, radIdentitet(attSpara));
       if (original) tabortUtkast(tabell, radIdentitet(original));
     }
     stangRedigering();
@@ -167,7 +206,7 @@ function TabellVy({ sektion }: { sektion: NonNullable<ReturnType<typeof hittaSek
   }
 
   if (redigerar || nyRad) {
-    const rad: Rad = redigerar ?? { id: "", ...(tomRad(sektion, rader)) };
+    const rad: Rad = redigerar ?? { id: "", ...(tomRad(sektion)) };
     return (
       <div>
       <Button type="button" variant="ghost" className="mb-4 rounded-full" onClick={overview} disabled={sparar}>
@@ -182,10 +221,30 @@ function TabellVy({ sektion }: { sektion: NonNullable<ReturnType<typeof hittaSek
           <FaltForm
             falt={sektion.falt ?? []}
             rad={rad}
+            faltFel={faltFel}
             onAndra={(nyckel, varde) => {
+              setFaltFel((prev) => {
+                if (!prev[nyckel]) return prev;
+                const nasta = { ...prev };
+                delete nasta[nyckel];
+                return nasta;
+              });
+              setMeddelande(null);
               setRedigerar((prev) => {
-                const nasta = prev ? { ...prev, [nyckel]: varde } : prev;
-                if (nasta && visarForhandsvisning) uppdateraUtkast(nasta);
+                if (!prev) return prev;
+                const nasta = { ...prev, [nyckel]: varde };
+
+                // Följ rubriken bara så länge länknamnet inte har ändrats manuellt.
+                if (nyRad && sektion.nyckel === "aktuellt" && nyckel === "title") {
+                  const befintligaRader = rader ?? [];
+                  const tidigareAutomatiskt = uniktSlug(String(prev["title"] ?? ""), befintligaRader);
+                  const nuvarandeSlug = String(prev["slug"] ?? "");
+                  if (!nuvarandeSlug || nuvarandeSlug === tidigareAutomatiskt) {
+                    nasta["slug"] = uniktSlug(String(varde ?? ""), befintligaRader);
+                  }
+                }
+
+                if (visarForhandsvisning) uppdateraUtkast(nasta);
                 return nasta;
               });
             }}
@@ -277,7 +336,7 @@ function TabellVy({ sektion }: { sektion: NonNullable<ReturnType<typeof hittaSek
       <div className="flex items-center justify-between">
         <p className="text-sm text-muted-foreground">{rader.length} poster</p>
         <Button size="sm" className="rounded-full" onClick={() => {
-          const ny = { id: "", ...tomRad(sektion, rader) };
+          const ny = { id: "", ...tomRad(sektion) };
           setOriginal(ny);
           setRedigerar(ny);
           setNyRad(true);
@@ -315,9 +374,8 @@ function TabellVy({ sektion }: { sektion: NonNullable<ReturnType<typeof hittaSek
 }
 
 
-function tomRad(sektion: NonNullable<ReturnType<typeof hittaSektion>>, rader: Rad[]): Record<string, unknown> {
+function tomRad(sektion: NonNullable<ReturnType<typeof hittaSektion>>): Record<string, unknown> {
   const falt = sektion.falt ?? [];
-  const mall: Record<string, unknown> = rader[0] ?? {};
   const ut: Record<string, unknown> = {};
   for (const f of falt) {
     if (f.typ === "boolean") ut[f.nyckel] = false;
@@ -326,8 +384,9 @@ function tomRad(sektion: NonNullable<ReturnType<typeof hittaSektion>>, rader: Ra
     else if (f.typ === "stringList") ut[f.nyckel] = [];
     else if (f.typ === "repeat") ut[f.nyckel] = [];
     else if (f.typ === "image") ut[f.nyckel] = null;
-    else ut[f.nyckel] = mall[f.nyckel] !== undefined ? "" : "";
+    else ut[f.nyckel] = "";
   }
+  if (sektion.nyckel === "aktuellt") Object.assign(ut, nyArtikelVarden());
   return ut;
 }
 

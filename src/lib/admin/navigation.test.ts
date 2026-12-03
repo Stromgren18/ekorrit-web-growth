@@ -1,6 +1,6 @@
 import { describe, it as test } from "node:test";
 import { strict as assert } from "node:assert";
-import { bekraftaLamna, harAndringar } from "./navigation";
+import { bekraftaLamna, harAndringar } from "./navigation.ts";
 
 describe("osparade ändringar", () => {
   test("nekat sidbyte behåller redigeringen", () => {

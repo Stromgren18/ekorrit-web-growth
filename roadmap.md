@@ -22,6 +22,12 @@
 - [x] Anpassa FAQ, nyheter och kundreferenser
 - [x] Verifiera alla publika sidor och responsiva vyer
 
+## Aktuellt – felsökning av nya artiklar
+- [x] Förifyll svenskt publiceringsdatum och standardbild
+- [x] Skapa unika länknamn automatiskt från rubriken
+- [x] Visa tydliga fältfel före sparning
+- [x] Testa reglerna och kontrollera publiceringsflödet i demoläge
+
 ## Adminpanel + förberedd Supabase-koppling
 - [x] Tillbaka, kategoriöversikt och bekräftelse vid osparade ändringar
 - [x] Bekräftelsefråga innan poster och textavsnitt raderas i adminpanelen
@@ -35,6 +41,5 @@
 - [x] Skapa publik medarbetarsida med porträtt, roller och presentationer
 - [x] Lägg till enkel medarbetarredigering i adminpanelen och Supabase-scriptet
 - [x] Förhandsgranskning före publicering: delad vy, enhetsväxling, utkast i sessionStorage
-- [ ] Användaren skapar eget Supabase-projekt och klistrar in VITE_SUPABASE_URL /
-      VITE_SUPABASE_PUBLISHABLE_KEY – blockerad: väntar på användarens nycklar
-- [ ] /admin-bygg för riktiga konton (Supabase Auth + user_roles) – väntar på databas
+- [x] Eget Supabase-projekt och publika nycklar är kopplade av användaren
+- [x] Riktig admininloggning med Supabase Auth + user_roles är aktiverad
