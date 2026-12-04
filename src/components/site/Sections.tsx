@@ -8,6 +8,18 @@ import type { Artikel } from "@/content/aktuellt";
 
 const icons = [ShieldCheck, BadgeCheck, Award, Star] as const;
 
+function CertificationSymbol({ logo, index, onHero = false }: { logo?: string | null | undefined; index: number; onHero?: boolean }) {
+  const Icon = icons[index % icons.length] ?? ShieldCheck;
+  if (logo) {
+    return <img src={logo} alt="" className="h-10 w-16 shrink-0 object-contain" loading="lazy" />;
+  }
+  return (
+    <span className={`flex size-10 shrink-0 items-center justify-center rounded-full ${onHero ? "text-primary-foreground" : "bg-background text-primary"}`}>
+      <Icon className="size-5" aria-hidden />
+    </span>
+  );
+}
+
 export function SectionHeading({
   eyebrow,
   title,
@@ -37,15 +49,12 @@ export function TrustBar() {
   const site = useSite();
   return (
     <section aria-label="Certifieringar och utmärkelser" className="border-y border-border/60 bg-secondary/60">
-      <div className="mx-auto grid max-w-6xl gap-4 px-4 py-8 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-5 gap-y-4 px-4 py-8">
         {site.certifications.map((cert, i) => {
-          const Icon = icons[i % icons.length]!;
           return (
-            <div key={cert.name} className="flex items-center gap-3">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-background text-primary">
-                <Icon className="size-5" aria-hidden />
-              </span>
-              <span>
+            <div key={cert.name} className="grid w-max min-w-0 max-w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-3 sm:max-w-52">
+              <CertificationSymbol logo={cert.logo_url} index={i} />
+              <span className="min-w-0 break-words">
                 <span className="block text-sm font-semibold">{cert.name}</span>
                 <span className="block text-xs text-muted-foreground">{cert.note}</span>
               </span>
@@ -63,15 +72,12 @@ export function TrustBand() {
   return (
     <div aria-label="Certifieringar och utmärkelser" className="relative isolate w-full">
       <div className="trust-fade pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[calc(100%+6rem)]" aria-hidden />
-      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-4 gap-y-3 px-4 pb-10 pt-4 sm:gap-x-8 lg:grid-cols-4">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-5 gap-y-3 px-4 pb-10 pt-4">
         {site.certifications.map((cert, i) => {
-          const Icon = icons[i % icons.length]!;
           return (
-            <div key={cert.name} className="flex items-center gap-3 drop-shadow-sm">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-full text-primary-foreground">
-                <Icon className="size-5" aria-hidden />
-              </span>
-              <span className="min-w-0">
+            <div key={cert.name} className="grid w-max min-w-0 max-w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-3 drop-shadow-sm sm:max-w-52">
+              <CertificationSymbol logo={cert.logo_url} index={i} onHero />
+              <span className="min-w-0 break-words">
                 <span className="block text-sm font-semibold leading-snug text-primary-foreground">{cert.name}</span>
                 <span className="block text-xs leading-snug text-primary-foreground/80">{cert.note}</span>
               </span>

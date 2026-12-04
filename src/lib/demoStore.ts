@@ -31,7 +31,7 @@ export type SiteContent = {
   orgNumber: string;
   social: { instagram: string; facebook: string };
   offices: Office[];
-  certifications: { name: string; note: string }[];
+  certifications: { name: string; note: string; logo_url?: string | null }[];
   cta: { title: string; body: string };
 };
 

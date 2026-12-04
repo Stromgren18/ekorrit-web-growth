@@ -35,7 +35,7 @@ type UpprepatFalt = {
   path: string[];
   label: string;
   singular: string;
-  falt: { nyckel: string; label: string; typ?: Exclude<EnkelTyp, "image" | "stringList">; krav?: boolean }[];
+  falt: { nyckel: string; label: string; typ?: Exclude<EnkelTyp, "stringList">; krav?: boolean }[];
 };
 type Grupp = { titel: string; beskrivning?: string; falt: (EnkelFalt | UpprepatFalt)[] };
 
@@ -154,6 +154,7 @@ const SITESCHEMA: Grupp[] = [
     { path: ["certifications"], label: "Certifieringar", singular: "certifiering", falt: [
       { nyckel: "name", label: "Namn", krav: true },
       { nyckel: "note", label: "Kort beskrivning" },
+      { nyckel: "logo_url", label: "Logga", typ: "image" },
     ] },
   ] },
   { titel: "Kontaktuppmaning", beskrivning: "Texten som återkommer längst ned på flera sidor.", falt: [
@@ -358,7 +359,7 @@ function EnkeltFalt({ falt, varde, onAndra }: { falt: EnkelFalt; varde: unknown;
 function UpprepadLista({ falt, varde, onAndra }: { falt: UpprepatFalt; varde: unknown; onAndra: (v: unknown) => void }) {
   const poster = Array.isArray(varde) ? varde as Record<string, unknown>[] : [];
   const [radera, setRadera] = useState<number | null>(null);
-  const uppdatera = (index: number, nyckel: string, nytt: string) => onAndra(poster.map((post, i) => i === index ? { ...post, [nyckel]: nytt } : post));
+  const uppdatera = (index: number, nyckel: string, nytt: unknown) => onAndra(poster.map((post, i) => i === index ? { ...post, [nyckel]: nytt } : post));
   const laggTill = () => onAndra([...poster, falt.path[0] === "offices" ? { id: `kontor-${Date.now()}` } : {}]);
   return (
     <div className="space-y-4">
@@ -373,6 +374,15 @@ function UpprepadLista({ falt, varde, onAndra }: { falt: UpprepatFalt; varde: un
           <div className="grid gap-4 md:grid-cols-2">
             {falt.falt.map((del) => {
               const id = `${falt.path.join("-")}-${index}-${del.nyckel}`;
+              if (del.typ === "image") {
+                return <div key={del.nyckel} className="min-w-0 md:col-span-2">
+                  <FaltForm
+                    falt={[{ nyckel: id, label: del.label, typ: "image" }]}
+                    rad={{ id, [id]: post[del.nyckel] }}
+                    onAndra={(_, nytt) => uppdatera(index, del.nyckel, nytt)}
+                  />
+                </div>;
+              }
               return <div key={del.nyckel} className={del.typ === "textarea" ? "space-y-1.5 md:col-span-2" : "space-y-1.5"}>
                 <Label htmlFor={id}>{del.label}</Label>
                 {del.typ === "textarea" ? <Textarea id={id} required={del.krav} value={String(post[del.nyckel] ?? "")} onChange={(e) => uppdatera(index, del.nyckel, e.target.value)} className="rounded-xl" /> : <Input id={id} type={del.typ ?? "text"} required={del.krav} value={String(post[del.nyckel] ?? "")} onChange={(e) => uppdatera(index, del.nyckel, e.target.value)} className="rounded-xl" />}

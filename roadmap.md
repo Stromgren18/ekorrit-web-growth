@@ -1,5 +1,9 @@
 # Ekorrit AB – roadmap
 
+## Certifieringar
+- [x] Lägg till valfri logga per certifiering i Företagsuppgifter
+- [x] Låt certifieringarna dela rad när de får plats och radbrytas på mindre skärmar
+
 ## Lokala landningssidor
 - [x] Skapa separata sidor för Strömsund och Östersund med lokala texter och kontaktvägar
 - [x] Ge varje sida unik metadata och länka från sidfoten

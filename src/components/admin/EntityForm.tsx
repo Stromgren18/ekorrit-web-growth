@@ -250,7 +250,7 @@ function FaltRad({
           <BeskarningsDialog
             fil={attBeskara}
             startFormat={
-              /porträtt/i.test(falt.label) ? 4 / 5 : /logo/i.test(falt.label) ? 0 : 16 / 9
+              /porträtt/i.test(falt.label) ? 4 / 5 : /logo|logga/i.test(falt.label) ? 0 : 16 / 9
             }
             onAvbryt={() => setAttBeskara(null)}
             onKlar={(f) => {
