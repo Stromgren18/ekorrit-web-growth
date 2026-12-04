@@ -1,14 +1,15 @@
 /**
- * Förhandsgranskning: osparade utkast lagras tillfälligt i webbläsarens
- * sessionStorage och läses av de publika sidorna bara när
- * förhandsgranskningsläget är aktivt i samma flik/session.
+ * Förhandsgranskning: osparade utkast lagras tillfälligt i localStorage så
+ * att även en ny flik kan läsa dem. Själv läget aktiveras per flik via
+ * sessionStorage och ?forhandsvisning=1, så vanliga sidbesök påverkas inte.
  * Inget skrivs till databasen eller demoläget förrän "Spara" trycks.
  */
 
 const FLAGGA = "ekorrit-forhandsvisning";
 const PREFIX = "forhandsvisning:";
 
-const lagring = () => (typeof window === "undefined" ? null : window.sessionStorage);
+const fliklagring = () => (typeof window === "undefined" ? null : window.sessionStorage);
+const utkastlagring = () => (typeof window === "undefined" ? null : window.localStorage);
 
 /** Nyckel för ett utkast: tabellsektion per rad, eller JSON-sektion per sida. */
 export function utkastNyckel(tabell: string, id: string): string {
@@ -24,7 +25,7 @@ export function radIdentitet(rad: Record<string, unknown>): string {
 
 /** Aktiveras när en sida öppnas med ?forhandsvisning=1. Returnerar true om läget är på. */
 export function arForhandsvisningAktiv(): boolean {
-  const l = lagring();
+  const l = fliklagring();
   if (!l) return false;
   try {
     const params = new URLSearchParams(window.location.search);
@@ -39,13 +40,13 @@ export function arForhandsvisningAktiv(): boolean {
 }
 
 export function stangForhandsvisning(): void {
-  lagring()?.removeItem(FLAGGA);
+  fliklagring()?.removeItem(FLAGGA);
 }
 
 /** Sparar/ersätter ett utkast för en tabellrad. */
 export function sparaUtkast(tabell: string, id: string, rad: Record<string, unknown>): void {
   try {
-    lagring()?.setItem(utkastNyckel(tabell, id), JSON.stringify(rad));
+    utkastlagring()?.setItem(utkastNyckel(tabell, id), JSON.stringify(rad));
   } catch {
     /* lagring full – ignoreras */
   }
@@ -53,7 +54,7 @@ export function sparaUtkast(tabell: string, id: string, rad: Record<string, unkn
 
 export function lasUtkast<T>(tabell: string, id: string): T | null {
   try {
-    const rått = lagring()?.getItem(utkastNyckel(tabell, id));
+    const rått = utkastlagring()?.getItem(utkastNyckel(tabell, id));
     return rått ? (JSON.parse(rått) as T) : null;
   } catch {
     return null;
@@ -61,12 +62,22 @@ export function lasUtkast<T>(tabell: string, id: string): T | null {
 }
 
 export function tabortUtkast(tabell: string, id: string): void {
-  lagring()?.removeItem(utkastNyckel(tabell, id));
+  utkastlagring()?.removeItem(utkastNyckel(tabell, id));
+}
+
+/** Meddelar andra flikar när ett utkast ändras eller tas bort. */
+export function prenumereraPaUtkast(callback: () => void): () => void {
+  if (typeof window === "undefined") return () => undefined;
+  const lyssnare = (event: StorageEvent) => {
+    if (event.storageArea === window.localStorage && event.key?.startsWith(PREFIX)) callback();
+  };
+  window.addEventListener("storage", lyssnare);
+  return () => window.removeEventListener("storage", lyssnare);
 }
 
 /** Alla utkast för en tabell (för att kunna lägga till helt nya poster i listor). */
 export function allaUtkast<T>(tabell: string): T[] {
-  const l = lagring();
+  const l = utkastlagring();
   if (!l) return [];
   const ut: T[] = [];
   try {

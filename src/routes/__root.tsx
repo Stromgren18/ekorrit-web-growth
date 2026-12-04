@@ -5,6 +5,7 @@ import {
   createRootRouteWithContext,
   useRouter,
   useRouterState,
+  useHydrated,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -16,7 +17,11 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { lasPublikConfig } from "@/integrations/supabase/client";
-import { arForhandsvisningAktiv, stangForhandsvisning } from "@/lib/admin/preview";
+import {
+  arForhandsvisningAktiv,
+  prenumereraPaUtkast,
+  stangForhandsvisning,
+} from "@/lib/admin/preview";
 
 
 function NotFoundComponent() {
@@ -141,8 +146,24 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   // Adminpanelen har egen ram – sajmensy och sidfot visas bara på de publika sidorna.
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const hydrerad = useHydrated();
   const iAdmin = pathname.startsWith("/admin");
-  const forhandsvisning = !iAdmin && arForhandsvisningAktiv();
+  const forhandsvisning = hydrerad && !iAdmin && arForhandsvisningAktiv();
+
+  // En öppen förhandsgranskning i annan flik följer administratörens ändringar.
+  // En kort paus gör att sidan inte laddas om vid varje tangenttryckning.
+  useEffect(() => {
+    if (!forhandsvisning) return;
+    let timer: number | undefined;
+    const avprenumerera = prenumereraPaUtkast(() => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => window.location.reload(), 600);
+    });
+    return () => {
+      window.clearTimeout(timer);
+      avprenumerera();
+    };
+  }, [forhandsvisning]);
 
   return (
     <QueryClientProvider client={queryClient}>
