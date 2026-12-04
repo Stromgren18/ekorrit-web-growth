@@ -17,3 +17,4 @@
 - Public detail routes that admin previews open (/aktuellt/$slug, /tjanster/$slug) accept ?forhandsvisning=1 and skip the server notFound, because unsaved drafts live in browser localStorage while the preview flag stays per tab in sessionStorage; drafts render after hydration and are removed on save or discard.
 - Admin saves to Supabase call .select() and treat zero returned rows as a failure, so writes silently blocked by row-level security never show as saved.
 - Certification logos are optional URLs in the existing site settings JSON and reuse the admin image uploader; public trust sections preserve text and fallback icons so existing settings need no migration.
+- Header and homepage hero trust band share the wider masthead-shell utility; homepage hero copy is independently left-aligned with a dedicated overlay so other page widths and hero treatments remain unchanged.

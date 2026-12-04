@@ -1,5 +1,10 @@
 # Ekorrit AB – roadmap
 
+## Hero och sidhuvud
+- [x] Bredda sidhuvudet och herons certifieringsrad på större skärmar
+- [x] Flytta herotexten åt vänster och koncentrera bildtoningen bakom texten
+- [x] Behåll övriga sidsektioners bredd
+
 ## Certifieringar
 - [x] Lägg till valfri logga per certifiering i Företagsuppgifter
 - [x] Låt certifieringarna dela rad när de får plats och radbrytas på mindre skärmar

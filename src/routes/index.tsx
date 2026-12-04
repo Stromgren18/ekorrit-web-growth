@@ -106,7 +106,7 @@ function Index() {
 
   return (
     <>
-      <section className="relative isolate flex min-h-[85vh] flex-col overflow-hidden">
+      <section className="relative isolate flex min-h-[min(48rem,calc(100svh-8rem))] flex-col overflow-hidden">
         <img
           ref={imgRef}
           src={hem.hero.image}
@@ -117,13 +117,13 @@ function Index() {
           decoding="async"
           className="absolute inset-0 -z-20 size-full scale-[1.08] object-cover object-center will-change-transform"
         />
-        <div className="hero-overlay absolute inset-0 -z-10" aria-hidden />
-        <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center px-4 pb-12 pt-20 md:pb-16 md:pt-28">
-          <div className="reveal max-w-2xl">
+        <div className="team-hero-overlay pointer-events-none absolute inset-0 -z-10" aria-hidden />
+        <div className="relative z-10 flex w-full flex-1 items-center px-4 pb-12 pt-16 sm:px-6 lg:px-12 lg:py-16 xl:px-16">
+          <div className="reveal w-full max-w-lg lg:max-w-md xl:max-w-lg">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary-foreground/85">
               {hem.hero.eyebrow}
             </p>
-            <h1 className="mt-4 text-4xl leading-[1.08] text-balance text-primary-foreground drop-shadow-sm md:text-6xl">
+            <h1 className="mt-4 text-4xl leading-[1.08] text-balance text-primary-foreground drop-shadow-sm md:text-5xl">
               {hem.hero.title}
             </h1>
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-primary-foreground/85">

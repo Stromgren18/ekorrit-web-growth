@@ -19,7 +19,7 @@ export function Header() {
   return (
     <header className="sticky top-0 z-50 border-b border-border/60 bg-background/90 backdrop-blur">
       <div className="bg-sage-dark text-primary-foreground">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-2 text-xs">
+        <div className="masthead-shell flex items-center justify-between gap-4 py-2 text-xs">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
             <a href={`tel:${site.phone}`} className="inline-flex items-center gap-1.5 hover:underline">
               <Phone className="size-3.5" aria-hidden /> {site.phone}
@@ -57,7 +57,7 @@ export function Header() {
         </div>
       </div>
 
-      <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3.5">
+      <div className="masthead-shell flex items-center gap-4 py-3.5">
         <Link to="/" aria-label="Ekorrit AB – till startsidan" className="shrink-0">
           <img
             src={logoAsset.url}

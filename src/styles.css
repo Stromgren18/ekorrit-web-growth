@@ -183,6 +183,41 @@
     );
 }
 
+@utility masthead-shell {
+  width: 100%;
+  max-width: 96rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  @media (min-width: 640px) {
+    padding-inline: 1.5rem;
+  }
+  @media (min-width: 1024px) {
+    padding-inline: 3rem;
+  }
+  @media (min-width: 1280px) {
+    padding-inline: 4rem;
+  }
+}
+
+@utility team-hero-overlay {
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--sage-dark) 90%, transparent) 0%,
+    color-mix(in oklab, var(--sage-dark) 75%, transparent) 32%,
+    color-mix(in oklab, var(--sage-dark) 25%, transparent) 60%,
+    transparent 100%
+  );
+  @media (min-width: 1024px) {
+    background: linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--sage-dark) 90%, transparent) 0%,
+      color-mix(in oklab, var(--sage-dark) 70%, transparent) 25%,
+      color-mix(in oklab, var(--sage-dark) 12%, transparent) 50%,
+      transparent 70%
+    );
+  }
+}
+
 @utility hero-fade {
   background: linear-gradient(to bottom, transparent, var(--background));
 }

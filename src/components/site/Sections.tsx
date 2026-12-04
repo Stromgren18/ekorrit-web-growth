@@ -72,7 +72,7 @@ export function TrustBand() {
   return (
     <div aria-label="Certifieringar och utmärkelser" className="relative isolate w-full">
       <div className="trust-fade pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[calc(100%+6rem)]" aria-hidden />
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-5 gap-y-3 px-4 pb-10 pt-4">
+      <div className="masthead-shell flex flex-wrap items-center justify-between gap-x-5 gap-y-3 pb-10 pt-4">
         {site.certifications.map((cert, i) => {
           return (
             <div key={cert.name} className="grid w-max min-w-0 max-w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-3 drop-shadow-sm sm:max-w-52">
