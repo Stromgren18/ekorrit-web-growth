@@ -118,7 +118,7 @@ function Index() {
           className="absolute inset-0 -z-20 size-full scale-[1.08] object-cover object-center will-change-transform"
         />
         <div className="team-hero-overlay pointer-events-none absolute inset-0 -z-10" aria-hidden />
-        <div className="relative z-10 flex w-full flex-1 items-center px-4 pb-12 pt-16 sm:px-6 lg:px-12 lg:py-16 xl:px-16">
+        <div className="masthead-shell relative z-10 flex w-full flex-1 items-center pb-12 pt-16 lg:py-16">
           <div className="reveal w-full max-w-lg lg:max-w-md xl:max-w-lg">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary-foreground/85">
               {hem.hero.eyebrow}
