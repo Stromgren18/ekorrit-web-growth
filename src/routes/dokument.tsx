@@ -59,6 +59,8 @@ function DokumentPage() {
                     <li key={d.id}>
                       <a
                         href={d.href}
+                        target={d.href.startsWith("http") || d.href.startsWith("data:") ? "_blank" : undefined}
+                        rel={d.href.startsWith("http") || d.href.startsWith("data:") ? "noreferrer" : undefined}
                         className="flex items-start gap-4 p-5 transition-colors hover:bg-secondary/60"
                       >
                         <FileText className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />

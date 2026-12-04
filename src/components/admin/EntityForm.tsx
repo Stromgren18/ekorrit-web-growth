@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Plus, Trash2, Upload, X } from "lucide-react";
+import { ExternalLink, FileText, Plus, Trash2, Upload, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,6 +24,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { upladdaBild } from "@/lib/admin/image";
+import { DOKUMENT_FILTYPER, laddaUppDokument } from "@/lib/admin/file";
 import { BeskarningsDialog } from "./Beskarning";
 import type { Falt, Rad } from "./EntityFormTypes";
 
@@ -69,12 +70,24 @@ function FaltRad({
   const [info, setInfo] = useState<string | null>(null);
   const [attBeskara, setAttBeskara] = useState<File | null>(null);
   const [raderaAvsnitt, setRaderaAvsnitt] = useState<number | null>(null);
+  const [bekraftaFilBorttagning, setBekraftaFilBorttagning] = useState(false);
 
   async function ladda(fil: File) {
     setLaddar(true);
     setFel(null);
     setInfo(null);
     const res = await upladdaBild(fil);
+    setLaddar(false);
+    if (res.url) onAndra(falt.nyckel, res.url);
+    if (res.info) setInfo(res.info);
+    if (res.fel) setFel(res.fel);
+  }
+
+  async function laddaDokument(fil: File) {
+    setLaddar(true);
+    setFel(null);
+    setInfo(null);
+    const res = await laddaUppDokument(fil);
     setLaddar(false);
     if (res.url) onAndra(falt.nyckel, res.url);
     if (res.info) setInfo(res.info);
@@ -275,6 +288,115 @@ function FaltRad({
           </p>
         </div>
       );
+
+    case "file": {
+      const dokumentUrl = String(varde ?? "");
+      const harDokument = dokumentUrl !== "" && dokumentUrl !== "#";
+
+      return (
+        <div className="space-y-3">
+          <Label htmlFor={falt.nyckel}>{falt.label}</Label>
+          <div className="rounded-2xl border border-border bg-secondary/30 p-4">
+            {harDokument ? (
+              <a
+                href={dokumentUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="mb-3 flex items-center gap-2 text-sm font-medium text-primary underline-offset-4 hover:underline"
+              >
+                <FileText className="size-4 shrink-0" aria-hidden />
+                Öppna aktuellt dokument
+                <ExternalLink className="size-3.5 shrink-0" aria-hidden />
+              </a>
+            ) : null}
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="rounded-full"
+                disabled={laddar}
+                onClick={() => filRef.current?.click()}
+              >
+                <Upload className="size-4" aria-hidden />
+                {laddar ? "Laddar upp…" : harDokument ? "Byt dokument" : "Ladda upp dokument"}
+              </Button>
+              {harDokument ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="rounded-full"
+                  disabled={laddar}
+                  onClick={() => setBekraftaFilBorttagning(true)}
+                >
+                  <X className="size-4" aria-hidden /> Ta bort
+                </Button>
+              ) : null}
+            </div>
+            <input
+              ref={filRef}
+              type="file"
+              accept={DOKUMENT_FILTYPER}
+              className="hidden"
+              onChange={(e) => {
+                const fil = e.target.files?.[0];
+                e.target.value = "";
+                if (fil) void laddaDokument(fil);
+              }}
+            />
+          </div>
+          <Input
+            id={falt.nyckel}
+            value={dokumentUrl}
+            required={falt.krav}
+            aria-invalid={felmeddelande || fel ? true : undefined}
+            aria-describedby={felmeddelande ? `${falt.nyckel}-fel` : undefined}
+            placeholder="…eller klistra in en dokument-URL"
+            onChange={(e) => {
+              setFel(null);
+              setInfo(null);
+              onAndra(falt.nyckel, e.target.value);
+            }}
+            className="rounded-xl text-xs"
+          />
+          {info ? <p role="status" className="text-xs font-medium text-primary">✓ {info}</p> : null}
+          {felmeddelande ? (
+            <p id={`${falt.nyckel}-fel`} role="alert" className="text-xs text-destructive">
+              {felmeddelande}
+            </p>
+          ) : null}
+          {fel ? <p role="alert" className="text-xs text-destructive">{fel}</p> : null}
+          {falt.hjalp ? <p className="text-xs text-muted-foreground">{falt.hjalp}</p> : null}
+          <p className="text-xs text-muted-foreground">
+            PDF, Word, Excel, PowerPoint, OpenDocument, CSV, text och zip stöds.
+          </p>
+          <AlertDialog open={bekraftaFilBorttagning} onOpenChange={setBekraftaFilBorttagning}>
+            <AlertDialogContent className="rounded-2xl">
+              <AlertDialogHeader>
+                <AlertDialogTitle>Ta bort dokumentet från posten?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Dokumentlänken tas bort från formuläret. Ändringen publiceras först när du sparar posten.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel className="rounded-full">Avbryt</AlertDialogCancel>
+                <AlertDialogAction
+                  className="rounded-full bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                  onClick={() => {
+                    setInfo(null);
+                    setFel(null);
+                    onAndra(falt.nyckel, "");
+                  }}
+                >
+                  Ta bort
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </div>
+      );
+    }
 
     case "stringList":
       return (

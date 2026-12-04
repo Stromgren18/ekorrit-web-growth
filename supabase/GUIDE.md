@@ -59,8 +59,11 @@ Så fort nycklarna finns på plats:
 2. Logga in med e-post och lösenord från steg 3.
 3. Välj sektion i menyn (Aktuellt, Kundreferenser, Frågor & svar,
    Tjänster, Medarbetare, Dokument, Sidtexter, Företagsuppgifter) och redigera.
-4. Bildfält laddar upp filer till Storage-bucketen `media` och lagrar
+4. Bildfält laddar upp bilder till Storage-bucketen `media` och lagrar
    bildens publika webbadress.
+5. Under **Dokument** kan du ladda upp PDF, Word, Excel, PowerPoint, CSV,
+   textfiler och zip-filer till samma bucket. Kom ihåg att klicka på **Spara**
+   efter uppladdningen så att dokumentet publiceras på Dokument-sidan.
 
 ## Om något går fel
 

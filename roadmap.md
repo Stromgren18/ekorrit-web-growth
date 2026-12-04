@@ -1,5 +1,9 @@
 # Ekorrit AB – roadmap
 
+## Dokumentuppladdning
+- [x] Ladda upp dokument från admin till den befintliga Supabase-bucketen
+- [x] Spara den publika filadressen och öppna uppladdade dokument från Dokument-sidan
+
 ## Hero och sidhuvud
 - [x] Bredda sidhuvudet och herons certifieringsrad på större skärmar
 - [x] Flytta herotexten åt vänster och koncentrera bildtoningen bakom texten

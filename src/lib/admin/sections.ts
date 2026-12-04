@@ -14,6 +14,7 @@ export type FaltTyp =
   | "boolean"
   | "select"
   | "image"
+  | "file"
   | "stringList"
   | "repeat";
 
@@ -202,7 +203,13 @@ export const SEKTIONER: Sektion[] = [
       { nyckel: "title", label: "Titel", typ: "text", krav: true },
       { nyckel: "description", label: "Beskrivning", typ: "textarea" },
       { nyckel: "category", label: "Kategori", typ: "text", krav: true },
-      { nyckel: "href", label: "Fil-URL", typ: "text", hjalp: "Kopplas till Supabase Storage senare." },
+      {
+        nyckel: "href",
+        label: "Dokument",
+        typ: "file",
+        krav: true,
+        hjalp: "Ladda upp en fil eller klistra in en webbadress till ett befintligt dokument.",
+      },
       { nyckel: "sort_order", label: "Ordning", typ: "number" },
     ],
   },
