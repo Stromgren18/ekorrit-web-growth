@@ -18,3 +18,4 @@
 - Admin saves to Supabase call .select() and treat zero returned rows as a failure, so writes silently blocked by row-level security never show as saved.
 - Certification logos are optional URLs in the existing site settings JSON and reuse the admin image uploader; public trust sections preserve text and fallback icons so existing settings need no migration.
 - Header and homepage hero trust band share the wider masthead-shell utility; homepage hero copy is independently left-aligned with a dedicated overlay so other page widths and hero treatments remain unchanged.
+- Customer references are hidden publicly via VISA_KUNDREFERENSER in src/content/site.ts (nav, homepage, sitemap, routes 404 except admin preview), so cases can be prepared in admin before launch.

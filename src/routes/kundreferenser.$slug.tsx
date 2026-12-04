@@ -78,7 +78,7 @@ function CasePage() {
   const fler = data.filter((r) => r.challenge && r.id !== c.id).slice(0, 3);
 
   const block = [
-    { rubrik: "Utmaningen", text: c.challenge },
+    { rubrik: c.solution || c.result ? "Utmaningen" : "Om samarbetet", text: c.challenge },
     { rubrik: "Så hjälpte vi till", text: c.solution },
     { rubrik: "Resultatet", text: c.result },
   ].filter((b) => b.text);

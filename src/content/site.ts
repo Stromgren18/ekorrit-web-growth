@@ -39,12 +39,15 @@ export const certifications = [
   { name: "Sveriges nöjdaste kunder", note: "Utmärkelse" },
 ];
 
+/** Kundreferenser är dolda publikt medan riktiga case förbereds i admin. Sätt till true för att visa. */
+export const VISA_KUNDREFERENSER = false;
+
 export const navigation = [
   { label: "Hem", to: "/" },
   { label: "Tjänster", to: "/tjanster" },
   { label: "Om oss", to: "/om-oss" },
   { label: "Medarbetare", to: "/medarbetare" },
-  { label: "Kundreferenser", to: "/kundreferenser" },
+  ...(VISA_KUNDREFERENSER ? [{ label: "Kundreferenser", to: "/kundreferenser" } as const] : []),
   { label: "Frågor & Svar", to: "/faq" },
   { label: "Aktuellt", to: "/aktuellt" },
   { label: "Dokument", to: "/dokument" },
@@ -61,7 +64,7 @@ export const headerNavigation = [
       { label: "Medarbetare", to: "/medarbetare" },
     ],
   },
-  { label: "Våra kunder", to: "/kundreferenser" },
+  ...(VISA_KUNDREFERENSER ? [{ label: "Våra kunder", to: "/kundreferenser" } as const] : []),
   {
     label: "Kunskap & inspiration",
     children: [

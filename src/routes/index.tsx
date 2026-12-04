@@ -16,6 +16,7 @@ import { ArtikelCard, CtaSection, SectionHeading, TrustBand } from "@/components
 import { aktuelltQuery } from "@/lib/content/aktuellt";
 import { kundreferenserQuery } from "@/lib/content/kundreferenser";
 import { caseSlug } from "@/content/kundreferenser";
+import { VISA_KUNDREFERENSER } from "@/content/site";
 import { medarbetareQuery } from "@/lib/content/medarbetare";
 import { tjansterQuery } from "@/lib/content/tjanster";
 import { useSida } from "@/lib/content/sidor";
@@ -185,6 +186,7 @@ function Index() {
 
       <TeamSection />
 
+      {VISA_KUNDREFERENSER ? (
       <section className="section-y bg-sage-dark text-primary-foreground">
         <div className="mx-auto max-w-6xl px-4">
           <div className="mx-auto max-w-2xl text-center">
@@ -283,6 +285,7 @@ function Index() {
           </div>
         </div>
       </section>
+      ) : null}
 
       <section className="section-y">
         <div className="mx-auto max-w-6xl px-4">

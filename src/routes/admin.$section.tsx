@@ -24,6 +24,7 @@ import { radIdentitet, sparaUtkast, tabortUtkast } from "@/lib/admin/preview";
 import { hittaSektion, SEKTIONER } from "@/lib/admin/sections";
 import {
   forberedArtikel,
+  skapaSlug,
   nyArtikelVarden,
   uniktSlug,
   valideraFalt,
@@ -148,6 +149,14 @@ function TabellVy({ sektion }: { sektion: NonNullable<ReturnType<typeof hittaSek
   async function spara(rad: Rad, arNy: boolean) {
     const arArtikel = sektion.nyckel === "aktuellt";
     const attSpara = (arArtikel ? forberedArtikel(rad) : rad) as Rad;
+    if (sektion.nyckel === "kundreferenser") {
+      // Databasen kräver kontaktperson, citat och slug; fyll dem från rubrik/ingress.
+      const r = attSpara as Record<string, unknown>;
+      const rubrik = String(r["company_name"] ?? "");
+      if (!r["client_name"]) r["client_name"] = rubrik;
+      if (!r["quote"]) r["quote"] = String(r["excerpt"] ?? "");
+      if (!r["slug"]) r["slug"] = skapaSlug(rubrik);
+    }
     const nyaFel = valideraFalt(sektion.falt ?? [], attSpara);
 
     if (arArtikel && !nyaFel["slug"]) {
