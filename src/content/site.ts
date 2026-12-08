@@ -56,6 +56,7 @@ export const navigation = [
 
 export const headerNavigation = [
   { label: "Hem", to: "/" },
+  { label: "Aktuellt", to: "/aktuellt" },
   { label: "Tjänster", to: "/tjanster" },
   {
     label: "Om oss",
@@ -68,7 +69,6 @@ export const headerNavigation = [
   {
     label: "Kunskap & inspiration",
     children: [
-      { label: "Aktuellt", to: "/aktuellt" },
       { label: "Frågor & svar", to: "/faq" },
       { label: "Dokument", to: "/dokument" },
     ],
