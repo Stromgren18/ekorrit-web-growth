@@ -26,6 +26,7 @@ import { Forhandsvisning } from "@/components/admin/Forhandsvisning";
 import { useAdminEditor, useAdminNavigation } from "@/components/admin/AdminNavigation";
 import { hamtaJson, sparaJson, useUppdateraSajt } from "@/lib/admin/api";
 import { sparaUtkast, tabortUtkast } from "@/lib/admin/preview";
+import { fastPlats, medFast } from "@/lib/content/fastAvsnitt";
 import type { Sektion } from "@/lib/admin/sections";
 
 type EnkelTyp = "text" | "textarea" | "email" | "tel" | "url" | "image" | "stringList";
@@ -42,6 +43,8 @@ type UpprepatFalt = {
   label: string;
   singular: string;
   falt: { nyckel: string; label: string; typ?: Exclude<EnkelTyp, "stringList">; krav?: boolean }[];
+  /** En fast box som inte kan tas bort men flyttas bland de övriga; platsen sparas som ett tal under platsPath. */
+  fast?: { titel: string; not: string; platsPath: string[]; falt: EnkelFalt[] };
 };
 type Grupp = { titel: string; beskrivning?: string; falt: (EnkelFalt | UpprepatFalt)[] };
 
@@ -104,28 +107,28 @@ SIDSCHEMAN["hem"] = [
 SIDSCHEMAN["om-oss"] = [
   hero(),
   {
-    titel: "Bild",
-    falt: [
-      { path: ["bild", "url"], label: "Bild", typ: "image" },
-      { path: ["bild", "alt"], label: "Bildbeskrivning", typ: "text" },
-    ],
-  },
-  {
-    titel: "Om företaget",
-    falt: [
-      { path: ["body", "title"], label: "Rubrik", typ: "text" },
-      { path: ["body", "stycken"], label: "Textstycken", typ: "stringList", hjalp: "Skriv ett textstycke per rad." },
-    ],
-  },
-  {
-    titel: "Extra avsnitt med text och bild",
-    beskrivning: "Valfritt. Varje avsnitt visas med text och bild sida vid sida, under ”Om företaget”. Bilden hamnar omväxlande till höger och vänster.",
-    falt: [{ path: ["avsnitt"], label: "Avsnitt", singular: "avsnitt", falt: [
-      { nyckel: "title", label: "Underrubrik" },
-      { nyckel: "text", label: "Text", typ: "textarea" },
-      { nyckel: "bild", label: "Bild", typ: "image" },
-      { nyckel: "bildAlt", label: "Bildbeskrivning (för skärmläsare)" },
-    ] }],
+    titel: "Avsnitt med text och bild",
+    beskrivning: "Varje box är ett avsnitt på sidan med text och bild sida vid sida. Dra i handtaget med sex prickar för att ändra ordningen – bilden hamnar omväxlande till vänster och höger. ”Om företaget” finns alltid med, övriga avsnitt är valfria.",
+    falt: [{
+      path: ["avsnitt"], label: "Avsnitt", singular: "avsnitt",
+      fast: {
+        titel: "Om företaget (text och bild)",
+        not: "Fast avsnitt – kan flyttas men inte tas bort. Nyckeltalen längre ned visas under den här texten.",
+        platsPath: ["bodyPlats"],
+        falt: [
+          { path: ["body", "title"], label: "Rubrik", typ: "text" },
+          { path: ["body", "stycken"], label: "Textstycken", typ: "stringList", hjalp: "Skriv ett textstycke per rad." },
+          { path: ["bild", "url"], label: "Bild", typ: "image" },
+          { path: ["bild", "alt"], label: "Bildbeskrivning (för skärmläsare)", typ: "text" },
+        ],
+      },
+      falt: [
+        { nyckel: "title", label: "Underrubrik" },
+        { nyckel: "text", label: "Text", typ: "textarea" },
+        { nyckel: "bild", label: "Bild", typ: "image" },
+        { nyckel: "bildAlt", label: "Bildbeskrivning (för skärmläsare)" },
+      ],
+    }],
   },
   {
     titel: "Fotogalleri",
@@ -138,6 +141,7 @@ SIDSCHEMAN["om-oss"] = [
   },
   {
     titel: "Nyckeltal",
+    beskrivning: "Visas under texten i avsnittet ”Om företaget”.",
     falt: [{ path: ["nyckeltal"], label: "Nyckeltal", singular: "nyckeltal", falt: [
       { nyckel: "label", label: "Beskrivning", krav: true },
       { nyckel: "varde", label: "Värde", krav: true },
@@ -311,7 +315,21 @@ export function AdminJsonForm({ sektion, sidNycklar }: { sektion: Sektion; sidNy
               {grupp.beskrivning ? <p className="mt-1 text-sm text-muted-foreground">{grupp.beskrivning}</p> : null}
               <div className="mt-5 space-y-5">
                 {grupp.falt.map((falt) => arUpprepat(falt) ? (
-                  <UpprepadLista key={falt.path.join(".")} falt={falt} varde={hamta(data, falt.path)} onAndra={(v) => andra(falt.path, v)} />
+                  <UpprepadLista
+                    key={falt.path.join(".")}
+                    falt={falt}
+                    varde={hamta(data, falt.path)}
+                    onAndra={(v) => andra(falt.path, v)}
+                    {...(falt.fast ? { fast: {
+                      titel: falt.fast.titel,
+                      not: falt.fast.not,
+                      plats: hamta(data, falt.fast.platsPath),
+                      onPlats: (p: number) => andra(falt.fast?.platsPath ?? [], p),
+                      innehall: falt.fast.falt.map((del) => (
+                        <EnkeltFalt key={del.path.join(".")} falt={del} varde={hamta(data, del.path)} onAndra={(v) => andra(del.path, v)} />
+                      )),
+                    } } : {})}
+                  />
                 ) : (
                   <EnkeltFalt key={falt.path.join(".")} falt={falt} varde={hamta(data, falt.path)} onAndra={(v) => andra(falt.path, v)} />
                 ))}
@@ -382,7 +400,7 @@ function EnkeltFalt({ falt, varde, onAndra }: { falt: EnkelFalt; varde: unknown;
 }
 
 /** En box i en upprepad lista som kan dras till en ny plats med handtaget. */
-function SorterbarPost({ id, rubrik, flyttbar, onTaBort, children }: { id: string; rubrik: string; flyttbar: boolean; onTaBort: () => void; children: ReactNode }) {
+function SorterbarPost({ id, rubrik, not, flyttbar, onTaBort, children }: { id: string; rubrik: string; not?: string; flyttbar: boolean; onTaBort?: () => void; children: ReactNode }) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id });
   return (
     <div ref={setNodeRef} style={{ transform: CSS.Translate.toString(transform), transition }} className={`relative rounded-xl border border-border bg-card p-4 ${isDragging ? "z-10 shadow-lg ring-1 ring-border" : ""}`}>
@@ -393,16 +411,22 @@ function SorterbarPost({ id, rubrik, flyttbar, onTaBort, children }: { id: strin
           </Button>
         ) : null}
         <h3 className="min-w-0 flex-1 font-medium">{rubrik}</h3>
-        <Button type="button" variant="ghost" size="sm" className="shrink-0 rounded-full text-destructive" onClick={onTaBort} aria-label={`Ta bort ${rubrik}`}>
-          <Trash2 className="size-4" aria-hidden /> Ta bort
-        </Button>
+        {onTaBort ? (
+          <Button type="button" variant="ghost" size="sm" className="shrink-0 rounded-full text-destructive" onClick={onTaBort} aria-label={`Ta bort ${rubrik}`}>
+            <Trash2 className="size-4" aria-hidden /> Ta bort
+          </Button>
+        ) : null}
       </div>
+      {not ? <p className="-mt-2 mb-4 text-xs text-muted-foreground">{not}</p> : null}
       {children}
     </div>
   );
 }
 
-function UpprepadLista({ falt, varde, onAndra }: { falt: UpprepatFalt; varde: unknown; onAndra: (v: unknown) => void }) {
+const FAST_ID = "fast-box";
+type FastBox = { titel: string; not: string; plats: unknown; onPlats: (plats: number) => void; innehall: ReactNode };
+
+function UpprepadLista({ falt, varde, onAndra, fast }: { falt: UpprepatFalt; varde: unknown; onAndra: (v: unknown) => void; fast?: FastBox }) {
   const poster = Array.isArray(varde) ? varde as Record<string, unknown>[] : [];
   const [radera, setRadera] = useState<number | null>(null);
   // Stabila lokala id:n per box så att dra-och-släpp och fältfokus följer med när ordningen ändras.
@@ -416,27 +440,52 @@ function UpprepadLista({ falt, varde, onAndra }: { falt: UpprepatFalt; varde: un
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
   const namn = falt.singular.charAt(0).toUpperCase() + falt.singular.slice(1);
+  // Den fasta boxen ingår i samma ordning som de övriga; dess plats sparas som ett eget tal.
+  const plats = fast ? fastPlats(fast.plats, poster.length) : -1;
+  const ordning = fast ? medFast(ids.current, FAST_ID, plats) : [...ids.current];
   function slapp({ active, over }: DragEndEvent) {
     if (!over || active.id === over.id) return;
-    const fran = ids.current.indexOf(String(active.id));
-    const till = ids.current.indexOf(String(over.id));
+    const fran = ordning.indexOf(String(active.id));
+    const till = ordning.indexOf(String(over.id));
     if (fran < 0 || till < 0) return;
-    ids.current = arrayMove(ids.current, fran, till);
-    onAndra(arrayMove(poster, fran, till));
+    const ny = arrayMove(ordning, fran, till);
+    const nyaIds = ny.filter((id) => id !== FAST_ID);
+    const gamlaIds = ids.current;
+    const nyaPoster = nyaIds
+      .map((id) => poster[gamlaIds.indexOf(id)])
+      .filter((post): post is Record<string, unknown> => post !== undefined);
+    const posterFlyttade = nyaIds.some((id, i) => id !== gamlaIds[i]);
+    ids.current = nyaIds;
+    if (posterFlyttade) onAndra(nyaPoster);
+    if (fast) {
+      const nyPlats = ny.indexOf(FAST_ID);
+      if (nyPlats !== plats) fast.onPlats(nyPlats);
+    }
   }
   const uppdatera = (index: number, nyckel: string, nytt: unknown) => onAndra(poster.map((post, i) => i === index ? { ...post, [nyckel]: nytt } : post));
   const laggTill = () => onAndra([...poster, falt.path[0] === "offices" ? { id: `kontor-${Date.now()}` } : {}]);
   return (
     <div className="space-y-4">
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={slapp} accessibility={{ screenReaderInstructions: { draggable: "Tryck mellanslag för att lyfta boxen, piltangenter för att flytta och mellanslag för att släppa. Escape avbryter." }, announcements: {
-        onDragStart: ({ active }) => `Lyfte ${namn} ${ids.current.indexOf(String(active.id)) + 1}.`,
-        onDragOver: ({ over }) => over ? `Position ${ids.current.indexOf(String(over.id)) + 1} av ${poster.length}.` : "Utanför listan.",
+        onDragStart: ({ active }) => `Lyfte box ${ordning.indexOf(String(active.id)) + 1}.`,
+        onDragOver: ({ over }) => over ? `Position ${ordning.indexOf(String(over.id)) + 1} av ${ordning.length}.` : "Utanför listan.",
         onDragEnd: ({ over }) => over ? "Boxen släpptes." : "Flytten avbröts.",
         onDragCancel: () => "Flytten avbröts.",
       } }}>
-      <SortableContext items={[...ids.current]} strategy={verticalListSortingStrategy}>
-      {poster.map((post, index) => (
-        <SorterbarPost key={ids.current[index] ?? index} id={ids.current[index] ?? String(index)} rubrik={`${namn} ${index + 1}`} flyttbar={poster.length > 1} onTaBort={() => setRadera(index)}>
+      <SortableContext items={ordning} strategy={verticalListSortingStrategy}>
+      {ordning.map((boxId) => {
+        if (boxId === FAST_ID) {
+          return fast ? (
+            <SorterbarPost key={FAST_ID} id={FAST_ID} rubrik={fast.titel} not={fast.not} flyttbar={ordning.length > 1}>
+              <div className="space-y-5">{fast.innehall}</div>
+            </SorterbarPost>
+          ) : null;
+        }
+        const index = ids.current.indexOf(boxId);
+        const post = poster[index];
+        if (!post) return null;
+        return (
+        <SorterbarPost key={boxId} id={boxId} rubrik={`${namn} ${index + 1}`} flyttbar={ordning.length > 1} onTaBort={() => setRadera(index)}>
           <div className="grid gap-4 md:grid-cols-2">
             {falt.falt.map((del) => {
               const id = `${falt.path.join("-")}-${index}-${del.nyckel}`;
@@ -456,14 +505,15 @@ function UpprepadLista({ falt, varde, onAndra }: { falt: UpprepatFalt; varde: un
             })}
           </div>
         </SorterbarPost>
-      ))}
+        );
+      })}
       </SortableContext>
       </DndContext>
       <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={laggTill}><Plus className="size-4" aria-hidden /> Lägg till {falt.singular}</Button>
       <AlertDialog open={radera !== null} onOpenChange={(open) => { if (!open) setRadera(null); }}>
         <AlertDialogContent className="rounded-2xl">
           <AlertDialogHeader><AlertDialogTitle>Ta bort {falt.singular}?</AlertDialogTitle><AlertDialogDescription>Detta försvinner när du sparar ändringarna.</AlertDialogDescription></AlertDialogHeader>
-          <AlertDialogFooter><AlertDialogCancel className="rounded-full">Avbryt</AlertDialogCancel><AlertDialogAction className="rounded-full bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={() => { if (radera !== null) { ids.current.splice(radera, 1); onAndra(poster.filter((_, i) => i !== radera)); } setRadera(null); }}>Ta bort</AlertDialogAction></AlertDialogFooter>
+          <AlertDialogFooter><AlertDialogCancel className="rounded-full">Avbryt</AlertDialogCancel><AlertDialogAction className="rounded-full bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={() => { if (radera !== null) { ids.current.splice(radera, 1); onAndra(poster.filter((_, i) => i !== radera)); if (fast && radera < plats) fast.onPlats(plats - 1); } setRadera(null); }}>Ta bort</AlertDialogAction></AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
     </div>

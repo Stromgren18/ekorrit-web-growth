@@ -43,36 +43,40 @@ function OmOssPage() {
         </div>
       </section>
 
-      <section className="section-y">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 lg:grid-cols-2">
-          <img
-            src={sida.bild.url}
-            alt={sida.bild.alt}
-            width={1200}
-            height={800}
-            loading="lazy"
-            className="aspect-[4/3] w-full rounded-2xl object-cover shadow-lg"
-          />
-          <div>
-            <h2 className="text-3xl">{sida.body.title}</h2>
-            {sida.body.stycken.map((stycke, i) => (
-              <p key={i} className="mt-4 leading-relaxed text-muted-foreground">
-                {stycke}
-              </p>
-            ))}
-            <dl className="mt-8 grid grid-cols-2 gap-6">
-              {sida.nyckeltal.map((n) => (
-                <div key={n.label}>
-                  <dt className="text-sm text-muted-foreground">{n.label}</dt>
-                  <dd className="font-display text-2xl">{n.varde}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </div>
-      </section>
-
-      <ExtraAvsnitt avsnitt={sida.avsnitt} />
+      <ExtraAvsnitt
+        avsnitt={sida.avsnitt}
+        fast={{
+          plats: sida.bodyPlats,
+          rendera: (bildTillHoger) => (
+            <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-12">
+              <img
+                src={sida.bild.url}
+                alt={sida.bild.alt}
+                width={1200}
+                height={800}
+                loading="lazy"
+                className={`aspect-[4/3] w-full rounded-2xl object-cover shadow-lg ${bildTillHoger ? "lg:order-2" : ""}`}
+              />
+              <div>
+                <h2 className="text-3xl">{sida.body.title}</h2>
+                {sida.body.stycken.map((stycke, i) => (
+                  <p key={i} className="mt-4 leading-relaxed text-muted-foreground">
+                    {stycke}
+                  </p>
+                ))}
+                <dl className="mt-8 grid grid-cols-2 gap-6">
+                  {sida.nyckeltal.map((n) => (
+                    <div key={n.label}>
+                      <dt className="text-sm text-muted-foreground">{n.label}</dt>
+                      <dd className="font-display text-2xl">{n.varde}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            </div>
+          ),
+        }}
+      />
 
       <TrustBar />
 

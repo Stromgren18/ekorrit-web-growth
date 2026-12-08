@@ -33,6 +33,8 @@ export type SidGalleribild = { url?: string; alt?: string; bildtext?: string };
 export type OmOssSida = {
   avsnitt?: SidAvsnitt[];
   galleri?: SidGalleribild[];
+  /** Var ”Om företaget” ligger bland de valfria avsnitten: 0 = först. */
+  bodyPlats?: number;
   hero: { eyebrow: string; title: string; intro: string };
   bild: { url: string; alt: string };
   body: { title: string; stycken: string[] };

@@ -1,19 +1,30 @@
+import type { ReactNode } from "react";
+
 import type { SidAvsnitt, SidGalleribild } from "@/content/sidor";
+import { medFast } from "@/lib/content/fastAvsnitt";
 
 const text = (varde: unknown) => (typeof varde === "string" ? varde.trim() : "");
 const lista = <T,>(varde: unknown) => (Array.isArray(varde) ? (varde as T[]) : []);
 
-/** Valfria avsnitt med text och bild sida vid sida – bilden varvar vänster/höger. */
-export function ExtraAvsnitt({ avsnitt }: { avsnitt: unknown }) {
-  const synliga = lista<SidAvsnitt>(avsnitt).filter(
-    (a) => a && (text(a.title) || text(a.text) || text(a.bild)),
+/** Sidans eget fasta avsnitt som ska ligga i samma ordning som de valfria. */
+type FastAvsnitt = { plats: unknown; rendera: (bildTillHoger: boolean) => ReactNode };
+
+/** Avsnitt med text och bild sida vid sida – bilden varvar vänster/höger. */
+export function ExtraAvsnitt({ avsnitt, fast }: { avsnitt: unknown; fast?: FastAvsnitt }) {
+  const valfria = lista<SidAvsnitt>(avsnitt);
+  const block: (SidAvsnitt | "fast")[] = fast ? medFast<SidAvsnitt | "fast">(valfria, "fast", fast.plats) : valfria;
+  const synliga = block.filter(
+    (a) => a === "fast" || (a && (text(a.title) || text(a.text) || text(a.bild))),
   );
   if (synliga.length === 0) return null;
 
   return (
-    <section className="section-y border-t border-border/60">
+    <section className={fast ? "section-y" : "section-y border-t border-border/60"}>
       <div className="mx-auto max-w-6xl space-y-16 px-4 md:space-y-20">
         {synliga.map((a, i) => {
+          // Med ett fast avsnitt börjar varvningen med bilden till vänster, som sidan såg ut tidigare.
+          const bildTillHoger = fast ? i % 2 === 1 : i % 2 === 0;
+          if (a === "fast") return <div key="fast">{fast?.rendera(bildTillHoger)}</div>;
           const bild = text(a.bild);
           const stycken = text(a.text).split(/\n\s*\n|\n/).filter(Boolean);
           return (
@@ -28,7 +39,7 @@ export function ExtraAvsnitt({ avsnitt }: { avsnitt: unknown }) {
                   width={1200}
                   height={900}
                   loading="lazy"
-                  className={`aspect-[4/3] w-full rounded-2xl object-cover shadow-lg ${i % 2 === 0 ? "lg:order-2" : ""}`}
+                  className={`aspect-[4/3] w-full rounded-2xl object-cover shadow-lg ${bildTillHoger ? "lg:order-2" : ""}`}
                 />
               ) : null}
               <div>
