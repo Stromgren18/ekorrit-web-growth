@@ -199,21 +199,25 @@
   }
 }
 
+/*
+ * Toningen ligger bara bakom hero-texten till vänster; resten av fotot visas
+ * orört så att det behåller sin skärpa och lyster.
+ */
 @utility team-hero-overlay {
   background: linear-gradient(
     90deg,
-    color-mix(in oklab, var(--sage-dark) 90%, transparent) 0%,
-    color-mix(in oklab, var(--sage-dark) 75%, transparent) 32%,
-    color-mix(in oklab, var(--sage-dark) 25%, transparent) 60%,
+    color-mix(in oklab, var(--sage-dark) 84%, transparent) 0%,
+    color-mix(in oklab, var(--sage-dark) 66%, transparent) 45%,
+    color-mix(in oklab, var(--sage-dark) 22%, transparent) 80%,
     transparent 100%
   );
   @media (min-width: 1024px) {
     background: linear-gradient(
       90deg,
-      color-mix(in oklab, var(--sage-dark) 90%, transparent) 0%,
-      color-mix(in oklab, var(--sage-dark) 70%, transparent) 25%,
-      color-mix(in oklab, var(--sage-dark) 12%, transparent) 50%,
-      transparent 70%
+      color-mix(in oklab, var(--sage-dark) 86%, transparent) 0%,
+      color-mix(in oklab, var(--sage-dark) 68%, transparent) 22%,
+      color-mix(in oklab, var(--sage-dark) 20%, transparent) 40%,
+      transparent 52%
     );
   }
 }

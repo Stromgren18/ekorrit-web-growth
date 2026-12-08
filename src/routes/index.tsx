@@ -94,7 +94,8 @@ function Index() {
       frame = window.requestAnimationFrame(() => {
         frame = 0;
         const y = Math.min(window.scrollY, 900);
-        el.style.transform = `translate3d(0, ${y * 0.18}px, 0) scale(1.08)`;
+        // Hela pixlar och ingen förstoring: annars ritas fotot om mjukare än originalet.
+        el.style.transform = y > 0 ? `translateY(${Math.round(y * 0.18)}px)` : "";
       });
     };
     onScroll();
@@ -116,7 +117,7 @@ function Index() {
           height={1088}
           fetchPriority="high"
           decoding="async"
-          className="absolute inset-0 -z-20 size-full scale-[1.08] object-cover object-center will-change-transform"
+          className="absolute inset-0 -z-20 size-full object-cover object-center"
         />
         <div className="team-hero-overlay pointer-events-none absolute inset-0 -z-10" aria-hidden />
         <div className="masthead-shell relative z-10 flex w-full flex-1 items-center pb-12 pt-16 lg:py-16">
