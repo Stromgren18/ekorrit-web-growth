@@ -29,7 +29,7 @@ const avsnitt: { heading: string; body: string | string[]; id?: string }[] = [
   },
   {
     heading: "Kontaktformuläret",
-    body: "När du skickar kontaktformuläret sparas ditt namn, dina kontaktuppgifter och ditt meddelande hos vår databasleverantör Supabase, så att vi kan besvara din förfrågan. Uppgifterna raderas när ärendet är avslutat.",
+    body: "När du skickar kontaktformuläret sparas ditt namn, dina kontaktuppgifter och ditt meddelande hos vår databasleverantör, så att vi kan besvara din förfrågan. Uppgifterna raderas när ärendet är avslutat.",
   },
   {
     id: "kakor",
