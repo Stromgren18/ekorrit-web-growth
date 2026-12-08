@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/select";
 import { upladdaBild } from "@/lib/admin/image";
 import { DOKUMENT_FILTYPER, laddaUppDokument } from "@/lib/admin/file";
+import { listaFranText } from "@/lib/admin/stringList";
 import { BeskarningsDialog } from "./Beskarning";
 import type { Falt, Rad } from "./EntityFormTypes";
 
@@ -406,11 +407,9 @@ function FaltRad({
             id={falt.nyckel}
             rows={5}
             value={Array.isArray(varde) ? (varde as string[]).join("\n") : String(varde ?? "")}
-            onChange={(e) =>
-              onAndra(
-                falt.nyckel,
-                e.target.value.split("\n").filter((r) => r.trim() !== ""),
-              )
+            onChange={(e) => onAndra(falt.nyckel, listaFranText(e.target.value))}
+            onBlur={(e) =>
+              onAndra(falt.nyckel, listaFranText(e.target.value).filter((r) => r.trim() !== ""))
             }
             className="rounded-xl"
           />
