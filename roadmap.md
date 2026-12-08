@@ -66,3 +66,4 @@
 ## Fler bilder på sidorna
 - [x] Extra avsnitt med text och bild samt fotogalleri på Om oss
 - [ ] Samma verktyg på övriga sidor (väntar på att Fredrik testat Om oss)
+- [x] Dra-och-släpp för att byta plats på boxar i sidtexter och företagsuppgifter

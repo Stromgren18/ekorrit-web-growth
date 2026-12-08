@@ -1,5 +1,11 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Eye, Plus, Save, Trash2 } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import {
+  DndContext, closestCenter, KeyboardSensor, MouseSensor, TouchSensor, useSensor, useSensors,
+  type DragEndEvent,
+} from "@dnd-kit/core";
+import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import { Eye, GripVertical, Plus, Save, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -375,21 +381,62 @@ function EnkeltFalt({ falt, varde, onAndra }: { falt: EnkelFalt; varde: unknown;
   );
 }
 
+/** En box i en upprepad lista som kan dras till en ny plats med handtaget. */
+function SorterbarPost({ id, rubrik, flyttbar, onTaBort, children }: { id: string; rubrik: string; flyttbar: boolean; onTaBort: () => void; children: ReactNode }) {
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id });
+  return (
+    <div ref={setNodeRef} style={{ transform: CSS.Translate.toString(transform), transition }} className={`relative rounded-xl border border-border bg-card p-4 ${isDragging ? "z-10 shadow-lg ring-1 ring-border" : ""}`}>
+      <div className="mb-4 flex items-center gap-2">
+        {flyttbar ? (
+          <Button ref={setActivatorNodeRef} type="button" variant="ghost" size="icon" {...attributes} {...listeners} aria-label={`Flytta ${rubrik}`} title="Dra för att byta plats" className="-ml-2 shrink-0 touch-none cursor-grab text-muted-foreground active:cursor-grabbing">
+            <GripVertical aria-hidden />
+          </Button>
+        ) : null}
+        <h3 className="min-w-0 flex-1 font-medium">{rubrik}</h3>
+        <Button type="button" variant="ghost" size="sm" className="shrink-0 rounded-full text-destructive" onClick={onTaBort} aria-label={`Ta bort ${rubrik}`}>
+          <Trash2 className="size-4" aria-hidden /> Ta bort
+        </Button>
+      </div>
+      {children}
+    </div>
+  );
+}
+
 function UpprepadLista({ falt, varde, onAndra }: { falt: UpprepatFalt; varde: unknown; onAndra: (v: unknown) => void }) {
   const poster = Array.isArray(varde) ? varde as Record<string, unknown>[] : [];
   const [radera, setRadera] = useState<number | null>(null);
+  // Stabila lokala id:n per box så att dra-och-släpp och fältfokus följer med när ordningen ändras.
+  const ids = useRef<string[]>([]);
+  const raknare = useRef(0);
+  while (ids.current.length < poster.length) ids.current.push(`${falt.path.join("-")}-box-${raknare.current++}`);
+  ids.current.length = poster.length;
+  const sensors = useSensors(
+    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+  const namn = falt.singular.charAt(0).toUpperCase() + falt.singular.slice(1);
+  function slapp({ active, over }: DragEndEvent) {
+    if (!over || active.id === over.id) return;
+    const fran = ids.current.indexOf(String(active.id));
+    const till = ids.current.indexOf(String(over.id));
+    if (fran < 0 || till < 0) return;
+    ids.current = arrayMove(ids.current, fran, till);
+    onAndra(arrayMove(poster, fran, till));
+  }
   const uppdatera = (index: number, nyckel: string, nytt: unknown) => onAndra(poster.map((post, i) => i === index ? { ...post, [nyckel]: nytt } : post));
   const laggTill = () => onAndra([...poster, falt.path[0] === "offices" ? { id: `kontor-${Date.now()}` } : {}]);
   return (
     <div className="space-y-4">
+      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={slapp} accessibility={{ screenReaderInstructions: { draggable: "Tryck mellanslag för att lyfta boxen, piltangenter för att flytta och mellanslag för att släppa. Escape avbryter." }, announcements: {
+        onDragStart: ({ active }) => `Lyfte ${namn} ${ids.current.indexOf(String(active.id)) + 1}.`,
+        onDragOver: ({ over }) => over ? `Position ${ids.current.indexOf(String(over.id)) + 1} av ${poster.length}.` : "Utanför listan.",
+        onDragEnd: ({ over }) => over ? "Boxen släpptes." : "Flytten avbröts.",
+        onDragCancel: () => "Flytten avbröts.",
+      } }}>
+      <SortableContext items={[...ids.current]} strategy={verticalListSortingStrategy}>
       {poster.map((post, index) => (
-        <div key={String(post["id"] ?? `${falt.path.join("-")}-${index}`)} className="rounded-xl border border-border p-4">
-          <div className="mb-4 flex items-center justify-between gap-3">
-            <h3 className="font-medium">{falt.singular.charAt(0).toUpperCase() + falt.singular.slice(1)} {index + 1}</h3>
-            <Button type="button" variant="ghost" size="sm" className="rounded-full text-destructive" onClick={() => setRadera(index)} aria-label={`Ta bort ${falt.singular} ${index + 1}`}>
-              <Trash2 className="size-4" aria-hidden /> Ta bort
-            </Button>
-          </div>
+        <SorterbarPost key={ids.current[index] ?? index} id={ids.current[index] ?? String(index)} rubrik={`${namn} ${index + 1}`} flyttbar={poster.length > 1} onTaBort={() => setRadera(index)}>
           <div className="grid gap-4 md:grid-cols-2">
             {falt.falt.map((del) => {
               const id = `${falt.path.join("-")}-${index}-${del.nyckel}`;
@@ -408,13 +455,15 @@ function UpprepadLista({ falt, varde, onAndra }: { falt: UpprepatFalt; varde: un
               </div>;
             })}
           </div>
-        </div>
+        </SorterbarPost>
       ))}
+      </SortableContext>
+      </DndContext>
       <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={laggTill}><Plus className="size-4" aria-hidden /> Lägg till {falt.singular}</Button>
       <AlertDialog open={radera !== null} onOpenChange={(open) => { if (!open) setRadera(null); }}>
         <AlertDialogContent className="rounded-2xl">
           <AlertDialogHeader><AlertDialogTitle>Ta bort {falt.singular}?</AlertDialogTitle><AlertDialogDescription>Detta försvinner när du sparar ändringarna.</AlertDialogDescription></AlertDialogHeader>
-          <AlertDialogFooter><AlertDialogCancel className="rounded-full">Avbryt</AlertDialogCancel><AlertDialogAction className="rounded-full bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={() => { if (radera !== null) onAndra(poster.filter((_, i) => i !== radera)); setRadera(null); }}>Ta bort</AlertDialogAction></AlertDialogFooter>
+          <AlertDialogFooter><AlertDialogCancel className="rounded-full">Avbryt</AlertDialogCancel><AlertDialogAction className="rounded-full bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={() => { if (radera !== null) { ids.current.splice(radera, 1); onAndra(poster.filter((_, i) => i !== radera)); } setRadera(null); }}>Ta bort</AlertDialogAction></AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
     </div>
