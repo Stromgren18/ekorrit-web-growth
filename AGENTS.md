@@ -20,3 +20,4 @@
 - Header and homepage hero trust band share the wider masthead-shell utility; homepage hero copy is independently left-aligned with a dedicated overlay so other page widths and hero treatments remain unchanged.
 - Customer references are hidden publicly via VISA_KUNDREFERENSER in src/content/site.ts (nav, homepage, sitemap, routes 404 except admin preview), so cases can be prepared in admin before launch.
 - Shared admin string-list fields preserve blank lines during typing and remove empty items only on blur, so Enter can create new rows without publishing empty bullets.
+- Admin drag sorting uses a shared dnd-kit list and persists only sort_order for opted-in sections; articles and inbox remain date-sorted to preserve chronological feeds. Disable edits while ordering saves and reload actual rows after a failure because multi-row updates can partially succeed.

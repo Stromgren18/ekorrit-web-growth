@@ -17,6 +17,8 @@ import { AdminShell } from "@/components/admin/AdminShell";
 import { FaltForm } from "@/components/admin/EntityForm";
 import { AdminJsonForm } from "@/components/admin/AdminJsonForms";
 import { Forhandsvisning } from "@/components/admin/Forhandsvisning";
+import { SortableAdminList } from "@/components/admin/SortableAdminList";
+import { kanSortera } from "@/lib/admin/order";
 import { useAdminEditor, useAdminNavigation } from "@/components/admin/AdminNavigation";
 import { harAndringar } from "@/lib/admin/navigation";
 import { arAdmin } from "@/lib/admin/auth";
@@ -32,6 +34,7 @@ import {
 import {
   listaRader,
   sparaRad,
+  sparaOrdning,
   sidNycklar,
   taBortRad,
   useUppdateraSajt,
@@ -214,6 +217,31 @@ function TabellVy({ sektion }: { sektion: NonNullable<ReturnType<typeof hittaSek
     uppdateraSajt();
   }
 
+  async function sortera(nyaRader: Rad[]) {
+    if (sparar) return;
+    setSparar(true);
+    setMeddelande(null);
+    setRader(nyaRader);
+    try {
+      const res = await sparaOrdning(sektion, nyaRader);
+      if (!res.ok) {
+        setRader(await listaRader(sektion));
+        setMeddelande(`Hela ordningen kunde inte sparas: ${res.fel} Listan visar den senast hämtade ordningen. Försök igen.`);
+      } else {
+        setMeddelande("Ordningen är sparad!");
+      }
+      uppdateraSajt();
+    } finally {
+      setSparar(false);
+    }
+  }
+
+  function redigera(rad: Rad) {
+    setRedigerar(rad);
+    setOriginal(rad);
+    setNyRad(false);
+  }
+
   if (redigerar || nyRad) {
     const rad: Rad = redigerar ?? { id: "", ...(tomRad(sektion)) };
     return (
@@ -343,9 +371,10 @@ function TabellVy({ sektion }: { sektion: NonNullable<ReturnType<typeof hittaSek
   return (
     <div>
       <div className="flex items-center justify-between">
-        <p className="text-sm text-muted-foreground">{rader.length} poster</p>
-        <Button size="sm" className="rounded-full" onClick={() => {
-          const ny = { id: "", ...tomRad(sektion) };
+        <p className="text-sm text-muted-foreground" role="status">{sparar ? "Sparar ordningen…" : `${rader.length} poster`}</p>
+        <Button size="sm" className="rounded-full" disabled={sparar} onClick={() => {
+          const ny: Rad = { id: "", ...tomRad(sektion) };
+          if (kanSortera(sektion.nyckel)) ny["sort_order"] = Math.max(0, ...rader.map((rad) => Number(rad["sort_order"] ?? 0))) + 1;
           setOriginal(ny);
           setRedigerar(ny);
           setNyRad(true);
@@ -354,30 +383,30 @@ function TabellVy({ sektion }: { sektion: NonNullable<ReturnType<typeof hittaSek
           {sektion.nyckel === "medarbetare" ? "Lägg till medarbetare" : "Ny post"}
         </Button>
       </div>
+      {kanSortera(sektion.nyckel) ? (
+        <SortableAdminList rader={rader} rubrikNyckel={sektion.rubrikNyckel} disabled={sparar} onRedigera={redigera} onSortera={(nya) => void sortera(nya)} />
+      ) : (
       <ul className="mt-4 divide-y divide-border/60 overflow-hidden rounded-2xl border border-border bg-card">
         {rader.map((rad) => (
           <li key={rad.id}>
-            <button
+            <Button variant="ghost"
               type="button"
-              className="flex w-full items-center justify-between gap-3 px-5 py-3.5 text-left transition-colors hover:bg-secondary/60"
-              onClick={() => {
-                setRedigerar(rad);
-                setOriginal(rad);
-                setNyRad(false);
-              }}
+              className="flex h-auto w-full items-center justify-between gap-3 rounded-none px-5 py-3.5 text-left transition-colors hover:bg-secondary/60"
+              onClick={() => redigera(rad)}
             >
               <span className="truncate text-sm font-medium">
                 {String(rad[sektion.rubrikNyckel] ?? rad.id)}
               </span>
               <span className="shrink-0 text-xs text-muted-foreground">Redigera →</span>
-            </button>
+            </Button>
           </li>
         ))}
         {rader.length === 0 ? (
           <li className="px-5 py-6 text-sm text-muted-foreground">Inga poster ännu.</li>
         ) : null}
       </ul>
-      {meddelande ? <p className="mt-3 text-sm text-muted-foreground">{meddelande}</p> : null}
+      )}
+      {meddelande ? <p role="status" className="mt-3 text-sm text-muted-foreground">{meddelande}</p> : null}
     </div>
   );
 }

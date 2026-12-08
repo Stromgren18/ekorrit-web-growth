@@ -1,5 +1,11 @@
 # Ekorrit AB – roadmap
 
+## Dra-och-släpp i admin
+- [x] Sortera medarbetare, dokument, tjänster och frågor & svar med draghandtag
+- [x] Spara ordningen till befintlig Supabase eller demoläget och uppdatera sajten
+- [x] Behåll Aktuellt och inkorgen i datumordning
+- [x] Stöd mus, pekskärm och tangentbord
+
 ## Dokumentuppladdning
 - [x] Ladda upp dokument från admin till den befintliga Supabase-bucketen
 - [x] Spara den publika filadressen och öppna uppladdade dokument från Dokument-sidan

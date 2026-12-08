@@ -7,6 +7,7 @@ import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
 import { demoStore } from "@/lib/demoStore";
 import { SIDOR, SIDOR_NYCKLAR } from "@/content/sidor";
 import type { Sektion } from "./sections";
+import { kanSortera, sorteraAdminRader } from "./order";
 
 export type Rad = Record<string, unknown> & { id: string };
 
@@ -15,22 +16,43 @@ const nyttId = () =>
 
 /** Läser alla rader för en tabellsektion (Supabase eller demoläge). */
 export async function listaRader(sektion: Sektion): Promise<Rad[]> {
-  const tabell = sektion.tabell!;
+  const tabell = sektion.tabell;
+  if (!tabell) return [];
   if (isSupabaseConfigured && supabase) {
     try {
       const { data, error } = await supabase.from(tabell).select("*");
       if (!error && data) {
-        const rader = data as Rad[];
-        if (tabell === "kontaktmeddelanden")
-          rader.sort((a, b) => String(b["created_at"] ?? "").localeCompare(String(a["created_at"] ?? "")));
-        return rader;
+        return sorteraAdminRader(sektion.nyckel, data as Rad[]);
       }
     } catch {
       /* faller tillbaka till demoläget */
     }
   }
   const kalla = demoStore[tabell as keyof typeof demoStore] as unknown as Rad[];
-  return kalla ? [...kalla] : [];
+  return sorteraAdminRader(sektion.nyckel, kalla ?? []);
+}
+
+/** Sparar endast ordningsfältet, aldrig övrigt redaktionellt innehåll. */
+export async function sparaOrdning(sektion: Sektion, rader: Rad[]): Promise<{ ok: boolean; fel?: string }> {
+  const tabell = sektion.tabell;
+  if (!tabell || !kanSortera(sektion.nyckel)) return { ok: false, fel: "Listan kan inte sorteras manuellt." };
+  if (isSupabaseConfigured && supabase) {
+    try {
+      for (const [index, rad] of rader.entries()) {
+        const { data, error } = await supabase.from(tabell).update({ sort_order: index + 1 }).eq("id", rad.id).select("id");
+        if (error) return { ok: false, fel: begripligtFel(error.message) };
+        if (!data?.some((post) => post.id === rad.id)) return { ok: false, fel: "Ordningen kunde inte sparas. Logga in igen och försök på nytt." };
+      }
+      return { ok: true };
+    } catch (error) {
+      return { ok: false, fel: error instanceof Error ? error.message : "Okänt fel" };
+    }
+  }
+  const kalla = demoStore[tabell as keyof typeof demoStore] as unknown as Rad[];
+  if (!kalla || rader.some((rad) => !kalla.some((post) => post.id === rad.id))) return { ok: false, fel: "Listan har ändrats. Ladda om och försök igen." };
+  const nya = rader.map((rad, index) => ({ ...kalla.find((post) => post.id === rad.id), id: rad.id, sort_order: index + 1 }));
+  kalla.splice(0, kalla.length, ...nya);
+  return { ok: true };
 }
 
 /** Sparar en rad: uppdaterar befintlig eller skapar ny. */
