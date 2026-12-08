@@ -112,6 +112,25 @@ SIDSCHEMAN["om-oss"] = [
     ],
   },
   {
+    titel: "Extra avsnitt med text och bild",
+    beskrivning: "Valfritt. Varje avsnitt visas med text och bild sida vid sida, under ”Om företaget”. Bilden hamnar omväxlande till höger och vänster.",
+    falt: [{ path: ["avsnitt"], label: "Avsnitt", singular: "avsnitt", falt: [
+      { nyckel: "title", label: "Underrubrik" },
+      { nyckel: "text", label: "Text", typ: "textarea" },
+      { nyckel: "bild", label: "Bild", typ: "image" },
+      { nyckel: "bildAlt", label: "Bildbeskrivning (för skärmläsare)" },
+    ] }],
+  },
+  {
+    titel: "Fotogalleri",
+    beskrivning: "Valfritt. Bilderna visas i ett rutnät längst ned på sidan, ovanför kontaktuppmaningen.",
+    falt: [{ path: ["galleri"], label: "Galleri", singular: "bild", falt: [
+      { nyckel: "url", label: "Bild", typ: "image" },
+      { nyckel: "alt", label: "Bildbeskrivning (för skärmläsare)" },
+      { nyckel: "bildtext", label: "Bildtext under bilden (valfri)" },
+    ] }],
+  },
+  {
     titel: "Nyckeltal",
     falt: [{ path: ["nyckeltal"], label: "Nyckeltal", singular: "nyckeltal", falt: [
       { nyckel: "label", label: "Beskrivning", krav: true },

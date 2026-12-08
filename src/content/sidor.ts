@@ -25,7 +25,14 @@ export type HemSida = HeroSida & {
   aktuellt: { eyebrow: string; title: string };
 };
 
+/** Valfritt extra avsnitt med text och bild sida vid sida. */
+export type SidAvsnitt = { title?: string; text?: string; bild?: string; bildAlt?: string };
+/** Valfri bild i sidans fotogalleri. */
+export type SidGalleribild = { url?: string; alt?: string; bildtext?: string };
+
 export type OmOssSida = {
+  avsnitt?: SidAvsnitt[];
+  galleri?: SidGalleribild[];
   hero: { eyebrow: string; title: string; intro: string };
   bild: { url: string; alt: string };
   body: { title: string; stycken: string[] };

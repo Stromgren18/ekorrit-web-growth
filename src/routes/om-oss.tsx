@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { CtaSection, SectionHeading, TrustBar } from "@/components/site/Sections";
+import { ExtraAvsnitt, Fotogalleri } from "@/components/site/SidBilder";
 import { useSida } from "@/lib/content/sidor";
 import { SIDOR, type OmOssSida } from "@/content/sidor";
 
@@ -71,6 +72,8 @@ function OmOssPage() {
         </div>
       </section>
 
+      <ExtraAvsnitt avsnitt={sida.avsnitt} />
+
       <TrustBar />
 
       <section className="section-y">
@@ -86,6 +89,8 @@ function OmOssPage() {
           </div>
         </div>
       </section>
+
+      <Fotogalleri bilder={sida.galleri} />
 
       <CtaSection />
     </>

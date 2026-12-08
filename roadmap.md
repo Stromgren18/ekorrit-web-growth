@@ -62,3 +62,7 @@
 - [x] Förhandsgranskning före publicering: delad vy, enhetsväxling, utkast i sessionStorage
 - [x] Eget Supabase-projekt och publika nycklar är kopplade av användaren
 - [x] Riktig admininloggning med Supabase Auth + user_roles är aktiverad
+
+## Fler bilder på sidorna
+- [x] Extra avsnitt med text och bild samt fotogalleri på Om oss
+- [ ] Samma verktyg på övriga sidor (väntar på att Fredrik testat Om oss)
