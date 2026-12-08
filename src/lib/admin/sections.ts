@@ -76,7 +76,6 @@ export const SEKTIONER: Sektion[] = [
         nyckel: "bio",
         label: "Kort presentation",
         typ: "textarea",
-        krav: true,
         hjalp: "Skriv gärna 2–4 meningar om erfarenhet, specialistområden och kundkontakt.",
       },
       { nyckel: "image_url", label: "Porträttbild", typ: "image" },
