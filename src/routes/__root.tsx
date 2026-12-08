@@ -16,6 +16,8 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
+import { CookieBanner, oppnaCookieinstallningar } from "@/components/site/CookieBanner";
+import consentDefaults from "../lib/consent-defaults.js?raw";
 import { lasPublikConfig } from "@/integrations/supabase/client";
 import {
   arForhandsvisningAktiv,
@@ -79,6 +81,13 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
             Go home
           </a>
         </div>
+        <button
+          type="button"
+          onClick={oppnaCookieinstallningar}
+          className="mt-6 text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
+        >
+          Cookie-inställningar
+        </button>
       </div>
     </div>
   );
@@ -109,6 +118,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", type: "image/png", href: "/favicon.png" },
       { rel: "apple-touch-icon", type: "image/png", href: "/apple-touch-icon.png" },
     ],
+    // Måste ligga först: sätter samtyckets standardläge innan något annat skript körs.
+    scripts: [{ children: consentDefaults }],
   }),
   shellComponent: RootShell,
   component: RootComponent,
@@ -135,7 +146,8 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
-        {children}
+        <div id="sajt-rot">{children}</div>
+        <CookieBanner />
         <Scripts />
       </body>
     </html>

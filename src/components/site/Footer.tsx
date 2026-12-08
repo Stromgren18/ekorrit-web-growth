@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Facebook, Instagram } from "lucide-react";
 
+import { oppnaCookieinstallningar } from "./CookieBanner";
 import { Logo } from "./Logo";
 import { navigation } from "@/content/site";
 import { useSite } from "@/lib/content/site";
@@ -72,6 +73,15 @@ export function Footer() {
               <Link to="/integritetspolicy" className="transition-colors hover:text-primary-foreground">
                 Integritetspolicy
               </Link>
+            </li>
+            <li>
+              <button
+                type="button"
+                onClick={oppnaCookieinstallningar}
+                className="transition-colors hover:text-primary-foreground"
+              >
+                Cookie-inställningar
+              </button>
             </li>
           </ul>
         </div>
