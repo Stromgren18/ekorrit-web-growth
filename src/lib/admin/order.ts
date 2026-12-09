@@ -1,14 +1,17 @@
+import { sorteraArtikelRader } from "../content/aktuelltOrder.ts";
+
 type SorteringsRad = Record<string, unknown> & { id: string };
 
 export function kanSortera(nyckel: string): boolean {
-  return ["medarbetare", "dokument", "tjanster", "faq"].includes(nyckel);
+  return ["medarbetare", "dokument", "tjanster", "faq", "aktuellt"].includes(nyckel);
 }
 
 export function sorteraAdminRader<T extends SorteringsRad>(nyckel: string, rader: T[]): T[] {
+  if (nyckel === "aktuellt") return sorteraArtikelRader(rader);
   if (kanSortera(nyckel)) {
     return [...rader].sort((a, b) => Number(a["sort_order"] ?? 0) - Number(b["sort_order"] ?? 0));
   }
-  const datum = nyckel === "aktuellt" ? "published_at" : nyckel === "inkorg" ? "created_at" : null;
+  const datum = nyckel === "inkorg" ? "created_at" : null;
   return datum
     ? [...rader].sort((a, b) => String(b[datum] ?? "").localeCompare(String(a[datum] ?? "")))
     : [...rader];

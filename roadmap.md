@@ -3,8 +3,14 @@
 ## Dra-och-släpp i admin
 - [x] Sortera medarbetare, dokument, tjänster och frågor & svar med draghandtag
 - [x] Spara ordningen till befintlig Supabase eller demoläget och uppdatera sajten
-- [x] Behåll Aktuellt och inkorgen i datumordning
+- [x] Behåll inkorgen i datumordning
 - [x] Stöd mus, pekskärm och tangentbord
+
+## Manuell ordning för Aktuellt
+- [x] Aktivera dra-och-släpp och samma ordning i admin, Aktuellt och startsidan
+- [x] Förbered SQL-uppgradering för den befintliga databasen
+- [x] Testa sorteringen och kontrollera att sidan bygger
+- [ ] Kör SQL-uppgraderingen i befintlig databas (väntar på Fredrik; ingen direkt databasåtkomst)
 
 ## Dokumentuppladdning
 - [x] Ladda upp dokument från admin till den befintliga Supabase-bucketen

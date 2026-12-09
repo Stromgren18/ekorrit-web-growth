@@ -11,6 +11,7 @@ export type Artikel = {
   image_url: string;
   category: string;
   published_at: string;
+  sort_order?: number | null;
   created_at: string;
 };
 

@@ -17,6 +17,7 @@ create table if not exists public.aktuellt (
   image_url text,
   category text not null,
   published_at date not null default current_date,
+  sort_order int,
   created_at timestamptz not null default now()
 );
 

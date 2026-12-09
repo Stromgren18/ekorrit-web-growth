@@ -88,7 +88,7 @@ export const SEKTIONER: Sektion[] = [
   {
     nyckel: "aktuellt",
     namn: "Aktuellt (artiklar)",
-    beskrivning: "Nyhetsflödet på sidan Aktuellt och de tre senaste artiklarna på startsidan.",
+    beskrivning: "Artiklar på sidan Aktuellt och de tre första artiklarna på startsidan.",
     slag: "tabell",
     tabell: "aktuellt",
     rubrikNyckel: "title",
@@ -111,6 +111,7 @@ export const SEKTIONER: Sektion[] = [
       },
       { nyckel: "category", label: "Kategori", typ: "select", alternativ: [...AKTUELLT_KATEGORIER] },
       { nyckel: "published_at", label: "Publiceringsdatum", typ: "date", krav: true },
+      { nyckel: "sort_order", label: "Ordning", typ: "number" },
     ],
   },
   {

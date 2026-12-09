@@ -3,13 +3,13 @@ import type { Artikel } from "@/content/aktuellt";
 import { demoStore } from "@/lib/demoStore";
 import { appliceraUtkast } from "@/lib/admin/preview";
 import { hamtaTabell } from "./backend";
+import { sorteraArtikelRader } from "./aktuelltOrder";
 
 /**
  * Dubbelmode: Supabase-tabellen `aktuellt` om kopplad, annars demoläget.
  * Byt endast här när datakällan ändras.
  */
-export const sorteraAktuellt = (lista: Artikel[]) =>
-  [...lista].sort((a, b) => (a.published_at < b.published_at ? 1 : -1));
+export const sorteraAktuellt = (lista: Artikel[]) => sorteraArtikelRader(lista);
 
 export const aktuelltQuery = () =>
   queryOptions({
@@ -19,5 +19,5 @@ export const aktuelltQuery = () =>
       sorteraAktuellt(
         await hamtaTabell<Artikel>("aktuellt", demoStore.aktuellt, "published_at"),
       ),
-    select: (data) => appliceraUtkast("aktuellt", data),
+    select: (data) => sorteraAktuellt(appliceraUtkast("aktuellt", data)),
   });
