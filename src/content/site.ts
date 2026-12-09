@@ -66,11 +66,6 @@ export const headerNavigation = [
     ],
   },
   ...(VISA_KUNDREFERENSER ? [{ label: "Våra kunder", to: "/kundreferenser" } as const] : []),
-  {
-    label: "Kunskap & inspiration",
-    children: [
-      { label: "Frågor & svar", to: "/faq" },
-      { label: "Dokument", to: "/dokument" },
-    ],
-  },
+  { label: "Frågor & svar", to: "/faq" },
+  { label: "Dokument", to: "/dokument" },
 ] as const;
