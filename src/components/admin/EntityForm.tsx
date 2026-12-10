@@ -284,9 +284,6 @@ function FaltRad({
           <p className="text-xs text-muted-foreground">
             Bilder krymps automatiskt till max 1920 px och sparas i ett lätt format.
           </p>
-          <p className="text-xs text-muted-foreground">
-            Utan kopplad databas sparas bilden bara under sessionen.
-          </p>
         </div>
       );
 
