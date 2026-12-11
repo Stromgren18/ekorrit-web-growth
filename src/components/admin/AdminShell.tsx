@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Link, Outlet, useRouterState } from "@tanstack/react-router";
+import { Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { ArrowLeft, LogOut } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { useAdminNavigation } from "./AdminNavigation";
 
 export function AdminShell({ children }: { children?: ReactNode }) {
   const { overview, confirmLeave } = useAdminNavigation();
+  const navigate = useNavigate();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const categoryClick = (event: React.MouseEvent<HTMLAnchorElement>, key: string) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -19,7 +20,9 @@ export function AdminShell({ children }: { children?: ReactNode }) {
     }
   };
   const logout = () => {
-    if (confirmLeave()) void loggaUt().then(() => window.location.assign("/admin/login"));
+    if (confirmLeave()) {
+      void loggaUt().then(() => navigate({ to: "/admin/login", replace: true }));
+    }
   };
   return (
     <div className="flex min-h-screen bg-muted/40">

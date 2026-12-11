@@ -68,7 +68,8 @@
 - [x] Lägg till enkel medarbetarredigering i adminpanelen och Supabase-scriptet
 - [x] Förhandsgranskning före publicering: delad vy, enhetsväxling, utkast i sessionStorage
 - [x] Eget Supabase-projekt och publika nycklar är kopplade av användaren
-- [x] Riktig admininloggning med Supabase Auth + user_roles är aktiverad
+- [x] Riktig admininloggning med Supabase Auth + user_roles är obligatorisk och demoåtkomsten borttagen
+- [ ] Kör supabase/admin-info.sql för att ge info@ekorrit.se adminrollen (väntar på Fredrik; ingen skrivåtkomst till databasen)
 
 ## Fler bilder på sidorna
 - [x] Extra avsnitt med text och bild samt fotogalleri på Om oss

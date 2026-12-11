@@ -30,10 +30,14 @@ och adminpanelen på `/admin` blir fullt funktionell.
 
 ```sql
 insert into public.user_roles (user_id, role)
-values ('KLISTRA-IN-UID-HÄR', 'admin');
+values ('KLISTRA-IN-UID-HÄR', 'admin')
+on conflict (user_id, role) do nothing;
 ```
 
-Utan den raden kan kontot logga in men inte redigera något.
+Utan den raden kan kontot inte öppna adminpanelen eller redigera något.
+För EkorrITs konto `info@ekorrit.se` finns även den färdiga filen
+`supabase/admin-info.sql`, som slår upp användar-ID:t automatiskt och kan köras
+flera gånger utan att skapa dubbla roller.
 
 ## Steg 4 – Hitta dina nycklar och koppla projektet
 

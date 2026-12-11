@@ -19,9 +19,8 @@ function AdminStart() {
     <AdminShell>
       <h1 className="font-display text-2xl">Innehållsadministration</h1>
       <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-        Välj en sektion i menyn för att redigera sajtens innehåll. Utan kopplad databas sparas
-        ändringar i demoläget under pågående session; när Supabase kopplas in sparas allt direkt i
-        dina tabeller.
+        Välj en sektion i menyn för att redigera sajtens innehåll. Du är inloggad med ett
+        administratörskonto och ändringarna sparas direkt i den kopplade databasen.
       </p>
       <ul className="mt-8 grid gap-4 sm:grid-cols-2">
         {SEKTIONER.map((s) => (
