@@ -1,3 +1,4 @@
+import heroTeam from "@/assets/ekorrit-team-kontor.jpg.asset.json";
 /**
  * Sidinnehåll för alla undersidor – speglar tabellen `sidor`
  * (kolumn: page, content jsonb). Dessa värden är standardvärden som
@@ -49,7 +50,7 @@ export const SIDOR: Record<string, Record<string, unknown>> = {
       title: "Vi kan ekonomi – räkna med oss",
       subtitle:
         "Hos oss vet du vem du pratar med. Fem auktoriserade redovisningskonsulter lär känna ditt företag och blir ett tryggt ekonomiskt bollplank – i Jämtland eller digitalt i hela Sverige.",
-      image: "/images/hero-team.jpg",
+      image: heroTeam.url,
       imageAlt: "Ekorrits medarbetare samlade kring ett bord med utsikt över sjö och snötäckta fjäll",
     },
     tjanster: {

@@ -1,6 +1,7 @@
 /**
  * Komprimerar bilder i webbläsaren innan uppladdning.
- * Max 1920×1920 px, WebP kvalitet 0.83. Små bilder släpps igenom orörda.
+ * Max 3840 px på längsta sidan, WebP kvalitet 0.9. Foton som redan är
+ * webbanpassade släpps igenom orörda så att de inte kodas om och tappar skärpa.
  */
 export type KomprimeringsResultat = {
   fil: File;
@@ -9,10 +10,22 @@ export type KomprimeringsResultat = {
   komprimerad: boolean;
 };
 
-const MAX_SIDA = 1920;
-const KVALITET = 0.83;
+export const MAX_SIDA = 3840;
+const KVALITET = 0.9;
 const SMA_BYTES = 150 * 1024;
 const SMA_PX = 1200;
+const WEBBKLAR_BYTES = 1.5 * 1024 * 1024;
+const WEBBKLARA_TYPER = ["image/jpeg", "image/webp", "image/avif"];
+
+/** Sant när originalet ska sparas precis som det är, utan omkodning. */
+export function behallOriginal(bild: { typ: string; bytes: number; storstaSida: number }): boolean {
+  if (bild.bytes <= SMA_BYTES && bild.storstaSida <= SMA_PX) return true;
+  return (
+    WEBBKLARA_TYPER.includes(bild.typ) &&
+    bild.storstaSida <= MAX_SIDA &&
+    bild.bytes <= WEBBKLAR_BYTES
+  );
+}
 
 function laddaBild(fil: File): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -47,7 +60,7 @@ export async function komprimeraBild(fil: File): Promise<KomprimeringsResultat> 
     return orort;
   }
   const { naturalWidth: b, naturalHeight: h } = img;
-  if (fil.size <= SMA_BYTES && Math.max(b, h) <= SMA_PX) return orort;
+  if (behallOriginal({ typ: fil.type, bytes: fil.size, storstaSida: Math.max(b, h) })) return orort;
 
   const skala = Math.min(1, MAX_SIDA / Math.max(b, h));
   const nyB = Math.round(b * skala);

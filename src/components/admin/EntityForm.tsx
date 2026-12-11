@@ -282,7 +282,7 @@ function FaltRad({
           {fel ? <p className="text-xs text-destructive">{fel}</p> : null}
           {falt.hjalp ? <p className="text-xs text-muted-foreground">{falt.hjalp}</p> : null}
           <p className="text-xs text-muted-foreground">
-            Bilder krymps automatiskt till max 1920 px och sparas i ett lätt format.
+            Stora bilder krymps automatiskt till max 3840 px. Webbanpassade foton sparas orörda.
           </p>
         </div>
       );

@@ -114,10 +114,11 @@ function Index() {
           src={hem.hero.image}
           alt={hem.hero.imageAlt}
           width={1920}
-          height={1088}
+          height={1080}
           fetchPriority="high"
           decoding="async"
-          className="absolute inset-0 -z-20 size-full object-cover object-center"
+          // Fokus på gruppen: höger om mitten på smala skärmar, huvudena kvar på breda.
+          className="absolute inset-0 -z-20 size-full object-cover object-[66%_30%]"
         />
         <div className="team-hero-overlay pointer-events-none absolute inset-0 -z-10" aria-hidden />
         <div className="masthead-shell relative z-10 flex w-full flex-1 items-center pb-12 pt-16 lg:py-16">
