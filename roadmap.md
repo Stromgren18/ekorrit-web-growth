@@ -20,6 +20,7 @@
 - [x] Bredda sidhuvudet och herons certifieringsrad på större skärmar
 - [x] Flytta herotexten åt vänster och koncentrera bildtoningen bakom texten
 - [x] Behåll övriga sidsektioners bredd
+- [x] Ladda upp startsidans herobild som orörd originalfil utan beskärning eller komprimering
 
 ## Certifieringar
 - [x] Lägg till valfri logga per certifiering i Företagsuppgifter

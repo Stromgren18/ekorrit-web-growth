@@ -26,6 +26,8 @@ export type Falt = {
   alternativ?: string[];
   delFalt?: { nyckel: string; label: string; typ: "text" | "textarea" }[];
   hjalp?: string;
+  /** Ladda upp bildens originalfil direkt, utan beskärning eller omkodning. */
+  original?: boolean;
 };
 
 export type Sektion = {

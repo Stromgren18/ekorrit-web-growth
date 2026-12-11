@@ -47,8 +47,10 @@ function tillBlob(canvas: HTMLCanvasElement, typ: string, kvalitet: number): Pro
   return new Promise((resolve) => canvas.toBlob(resolve, typ, kvalitet));
 }
 
-export async function komprimeraBild(fil: File): Promise<KomprimeringsResultat> {
+export async function komprimeraBild(fil: File, bevaraOriginal = false): Promise<KomprimeringsResultat> {
   const orort = { fil, foreBytes: fil.size, efterBytes: fil.size, komprimerad: false };
+  // Vissa fält, som startsidans herobild, ska alltid sparas bit för bit.
+  if (bevaraOriginal) return orort;
   // SVG och GIF (animeringar) lämnas orörda
   if (!fil.type.startsWith("image/") || fil.type === "image/svg+xml" || fil.type === "image/gif") {
     return orort;

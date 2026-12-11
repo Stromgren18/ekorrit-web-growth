@@ -1,6 +1,6 @@
 /**
  * Bilduppladdning till Supabase Storage-bucketen `media`.
- * Bilden komprimeras automatiskt först (se imageCompressor.ts).
+ * Bilden komprimeras automatiskt först om inte fältet kräver originalfilen.
  * I demoläget görs bilden till en data-URL som lever i minnet under sessionen.
  */
 import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
@@ -8,12 +8,15 @@ import { formateraStorlek, komprimeraBild } from "./imageCompressor";
 
 export async function upladdaBild(
   original: File,
+  bevaraOriginal = false,
 ): Promise<{ url?: string; fel?: string; info?: string }> {
-  const res = await komprimeraBild(original);
+  const res = await komprimeraBild(original, bevaraOriginal);
   const fil = res.fil;
-  const info = res.komprimerad
-    ? `Optimerad: ${formateraStorlek(res.foreBytes)} → ${formateraStorlek(res.efterBytes)} (−${Math.round((1 - res.efterBytes / res.foreBytes) * 100)} %)`
-    : `Bilden var redan optimerad (${formateraStorlek(res.foreBytes)})`;
+  const info = bevaraOriginal
+    ? `Originalfilen sparades orörd (${formateraStorlek(res.foreBytes)})`
+    : res.komprimerad
+      ? `Optimerad: ${formateraStorlek(res.foreBytes)} → ${formateraStorlek(res.efterBytes)} (−${Math.round((1 - res.efterBytes / res.foreBytes) * 100)} %)`
+      : `Bilden var redan optimerad (${formateraStorlek(res.foreBytes)})`;
 
   if (isSupabaseConfigured && supabase) {
     const filtillägg = (fil.name.split(".").pop() ?? "jpg").toLowerCase();

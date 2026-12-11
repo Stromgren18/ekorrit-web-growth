@@ -77,7 +77,7 @@ function FaltRad({
     setLaddar(true);
     setFel(null);
     setInfo(null);
-    const res = await upladdaBild(fil);
+    const res = await upladdaBild(fil, falt.original === true);
     setLaddar(false);
     if (res.url) onAndra(falt.nyckel, res.url);
     if (res.info) setInfo(res.info);
@@ -257,8 +257,9 @@ function FaltRad({
               const fil = e.target.files?.[0];
               e.target.value = "";
               if (!fil) return;
-              if (fil.type === "image/svg+xml" || fil.type === "image/gif") void ladda(fil);
-              else setAttBeskara(fil);
+              if (falt.original || fil.type === "image/svg+xml" || fil.type === "image/gif") {
+                void ladda(fil);
+              } else setAttBeskara(fil);
             }}
           />
           <BeskarningsDialog
@@ -282,7 +283,9 @@ function FaltRad({
           {fel ? <p className="text-xs text-destructive">{fel}</p> : null}
           {falt.hjalp ? <p className="text-xs text-muted-foreground">{falt.hjalp}</p> : null}
           <p className="text-xs text-muted-foreground">
-            Stora bilder krymps automatiskt till max 3840 px. Webbanpassade foton sparas orörda.
+            {falt.original
+              ? "Originalfilen laddas upp i full storlek utan beskärning eller komprimering."
+              : "Stora bilder krymps automatiskt till max 3840 px. Webbanpassade foton sparas orörda."}
           </p>
         </div>
       );

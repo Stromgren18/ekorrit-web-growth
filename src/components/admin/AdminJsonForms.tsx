@@ -37,6 +37,7 @@ type EnkelFalt = {
   krav?: boolean;
   hjalp?: string;
   placeholder?: string;
+  original?: boolean;
 };
 type UpprepatFalt = {
   path: string[];
@@ -77,7 +78,7 @@ SIDSCHEMAN["hem"] = [
     ...hero(false),
     falt: [
       ...hero(false).falt,
-      { path: ["hero", "image"], label: "Bakgrundsbild", typ: "image" },
+      { path: ["hero", "image"], label: "Bakgrundsbild", typ: "image", original: true },
       { path: ["hero", "imageAlt"], label: "Bildbeskrivning", typ: "text", hjalp: "Beskriv bilden kort för personer som använder skärmläsare." },
     ],
   },
@@ -374,7 +375,13 @@ export function AdminJsonForm({ sektion, sidNycklar }: { sektion: Sektion; sidNy
 function EnkeltFalt({ falt, varde, onAndra }: { falt: EnkelFalt; varde: unknown; onAndra: (v: unknown) => void }) {
   const id = falt.path.join("-");
   if (falt.typ === "image") {
-    const formularFalt = { nyckel: "value", label: falt.label, typ: "image" as const, ...(falt.hjalp ? { hjalp: falt.hjalp } : {}) };
+    const formularFalt = {
+      nyckel: "value",
+      label: falt.label,
+      typ: "image" as const,
+      ...(falt.hjalp ? { hjalp: falt.hjalp } : {}),
+      ...(falt.original ? { original: true } : {}),
+    };
     return <FaltForm falt={[formularFalt]} rad={{ id, value: varde }} onAndra={(_, v) => onAndra(v)} />;
   }
   if (falt.typ === "stringList") {
