@@ -1,4 +1,3 @@
-import { useEffect, useRef } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowRight, Calculator, FileText, Landmark, Quote, Users } from "lucide-react";
@@ -82,35 +81,11 @@ function Index() {
   const senaste = allaArtiklar.slice(0, 3);
   const featured = referenser.filter((r) => r.is_featured);
 
-  const imgRef = useRef<HTMLImageElement>(null);
-
-  useEffect(() => {
-    const el = imgRef.current;
-    if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let frame = 0;
-    const onScroll = () => {
-      if (frame) return;
-      frame = window.requestAnimationFrame(() => {
-        frame = 0;
-        const y = Math.min(window.scrollY, 900);
-        // Hela pixlar och ingen förstoring: annars ritas fotot om mjukare än originalet.
-        el.style.transform = y > 0 ? `translateY(${Math.round(y * 0.18)}px)` : "";
-      });
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      if (frame) window.cancelAnimationFrame(frame);
-    };
-  }, []);
-
   return (
     <>
       <section className="relative isolate flex min-h-[min(48rem,calc(100svh-8rem))] flex-col overflow-hidden">
+        {/* Fotot ligger helt stilla utan transform: ett rörligt lager ritas om mjukare av webbläsaren. */}
         <img
-          ref={imgRef}
           src={hem.hero.image}
           alt={hem.hero.imageAlt}
           width={1920}
