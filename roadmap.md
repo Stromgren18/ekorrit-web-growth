@@ -80,3 +80,7 @@
 - [x] Extra avsnitt med text och bild samt fotogalleri på Om oss
 - [ ] Samma verktyg på övriga sidor (väntar på att Fredrik testat Om oss)
 - [x] Dra-och-släpp för att byta plats på boxar i sidtexter och företagsuppgifter
+
+## Klickbara länkar i texter
+- [x] Webbadresser och [Länktext](adress) blir klickbara i Aktuellt, Om oss, Frågor & svar, Tjänster, Medarbetare och Kundreferenser
+- [x] Hjälprad om länkar under textrutorna i admin

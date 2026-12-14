@@ -4,6 +4,7 @@ import { ArrowLeft, Check } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { CtaSection } from "@/components/site/Sections";
+import { TextMedLankar } from "@/components/site/TextMedLankar";
 import { tjansterQuery } from "@/lib/content/tjanster";
 
 export const Route = createFileRoute("/tjanster/$slug")({
@@ -94,7 +95,9 @@ function TjanstPage() {
             <ArrowLeft className="size-4" aria-hidden /> Alla tjänster
           </Link>
           <h1 className="mt-6 max-w-3xl text-4xl leading-tight text-balance md:text-5xl">{tjanst.heading}</h1>
-          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">{tjanst.intro}</p>
+          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">
+            <TextMedLankar text={tjanst.intro} />
+          </p>
         </div>
       </section>
 
@@ -104,7 +107,9 @@ function TjanstPage() {
             {tjanst.sections.map((s) => (
               <article key={s.heading}>
                 <h2 className="text-2xl">{s.heading}</h2>
-                <p className="mt-3 leading-relaxed text-muted-foreground">{s.body}</p>
+                <p className="mt-3 leading-relaxed text-muted-foreground">
+                  <TextMedLankar text={s.body} />
+                </p>
               </article>
             ))}
           </div>
@@ -115,7 +120,9 @@ function TjanstPage() {
               {tjanst.bullets.map((b) => (
                 <li key={b} className="flex gap-2.5 text-sm">
                   <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-                  <span>{b}</span>
+                  <span>
+                    <TextMedLankar text={b} />
+                  </span>
                 </li>
               ))}
             </ul>

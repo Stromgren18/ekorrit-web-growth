@@ -26,6 +26,7 @@ import {
 import { upladdaBild } from "@/lib/admin/image";
 import { DOKUMENT_FILTYPER, laddaUppDokument } from "@/lib/admin/file";
 import { listaFranText } from "@/lib/admin/stringList";
+import { LANKTIPS } from "@/lib/admin/lanktips";
 import { BeskarningsDialog } from "./Beskarning";
 import type { Falt, Rad } from "./EntityFormTypes";
 
@@ -137,9 +138,9 @@ function FaltRad({
             <p id={`${falt.nyckel}-fel`} role="alert" className="text-xs text-destructive">
               {felmeddelande}
             </p>
-          ) : falt.hjalp ? (
-            <p className="text-xs text-muted-foreground">{falt.hjalp}</p>
-          ) : null}
+          ) : (
+            <p className="text-xs text-muted-foreground">{falt.hjalp ? `${falt.hjalp} ` : ""}{LANKTIPS}</p>
+          )}
         </div>
       );
 

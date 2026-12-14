@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { CtaSection, SectionHeading, TrustBar } from "@/components/site/Sections";
 import { ExtraAvsnitt, Fotogalleri } from "@/components/site/SidBilder";
+import { TextMedLankar } from "@/components/site/TextMedLankar";
 import { useSida } from "@/lib/content/sidor";
 import { SIDOR, type OmOssSida } from "@/content/sidor";
 
@@ -61,7 +62,7 @@ function OmOssPage() {
                 <h2 className="text-3xl">{sida.body.title}</h2>
                 {sida.body.stycken.map((stycke, i) => (
                   <p key={i} className="mt-4 leading-relaxed text-muted-foreground">
-                    {stycke}
+                    <TextMedLankar text={stycke} />
                   </p>
                 ))}
                 <dl className="mt-8 grid grid-cols-2 gap-6">

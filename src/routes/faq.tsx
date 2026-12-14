@@ -10,6 +10,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Input } from "@/components/ui/input";
+import { TextMedLankar } from "@/components/site/TextMedLankar";
 import { CtaSection, SectionHeading } from "@/components/site/Sections";
 import { FAQ_KATEGORIER } from "@/content/faq";
 import { faqQuery } from "@/lib/content/faq";
@@ -96,7 +97,7 @@ function FaqPage() {
                         <AccordionItem key={item.id} value={item.id}>
                           <AccordionTrigger className="text-left">{item.question}</AccordionTrigger>
                           <AccordionContent className="leading-relaxed text-muted-foreground">
-                            {item.answer}
+                            <TextMedLankar text={item.answer} />
                           </AccordionContent>
                         </AccordionItem>
                       ))}

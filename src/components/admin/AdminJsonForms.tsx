@@ -27,6 +27,7 @@ import { useAdminEditor, useAdminNavigation } from "@/components/admin/AdminNavi
 import { hamtaJson, sparaJson, useUppdateraSajt } from "@/lib/admin/api";
 import { sparaUtkast, tabortUtkast } from "@/lib/admin/preview";
 import { fastPlats, medFast } from "@/lib/content/fastAvsnitt";
+import { LANKTIPS } from "@/lib/admin/lanktips";
 import type { Sektion } from "@/lib/admin/sections";
 
 type EnkelTyp = "text" | "textarea" | "email" | "tel" | "url" | "image" | "stringList";
@@ -118,7 +119,7 @@ SIDSCHEMAN["om-oss"] = [
         platsPath: ["bodyPlats"],
         falt: [
           { path: ["body", "title"], label: "Rubrik", typ: "text" },
-          { path: ["body", "stycken"], label: "Textstycken", typ: "stringList", hjalp: "Skriv ett textstycke per rad." },
+          { path: ["body", "stycken"], label: "Textstycken", typ: "stringList", hjalp: `Skriv ett textstycke per rad. ${LANKTIPS}` },
           { path: ["bild", "url"], label: "Bild", typ: "image" },
           { path: ["bild", "alt"], label: "Bildbeskrivning (för skärmläsare)", typ: "text" },
         ],
@@ -401,7 +402,7 @@ function EnkeltFalt({ falt, varde, onAndra }: { falt: EnkelFalt; varde: unknown;
     <div className="space-y-1.5">
       <Label htmlFor={id}>{falt.label}</Label>
       {falt.typ === "textarea" ? <Textarea {...gemensamt} rows={4} className="rounded-xl" /> : <Input {...gemensamt} type={falt.typ} className="rounded-xl" />}
-      {falt.hjalp ? <p className="text-xs text-muted-foreground">{falt.hjalp}</p> : null}
+      {falt.hjalp || falt.typ === "textarea" ? <p className="text-xs text-muted-foreground">{[falt.hjalp, falt.typ === "textarea" ? LANKTIPS : ""].filter(Boolean).join(" ")}</p> : null}
     </div>
   );
 }
@@ -508,6 +509,7 @@ function UpprepadLista({ falt, varde, onAndra, fast }: { falt: UpprepatFalt; var
               return <div key={del.nyckel} className={del.typ === "textarea" ? "space-y-1.5 md:col-span-2" : "space-y-1.5"}>
                 <Label htmlFor={id}>{del.label}</Label>
                 {del.typ === "textarea" ? <Textarea id={id} required={del.krav} value={String(post[del.nyckel] ?? "")} onChange={(e) => uppdatera(index, del.nyckel, e.target.value)} className="rounded-xl" /> : <Input id={id} type={del.typ ?? "text"} required={del.krav} value={String(post[del.nyckel] ?? "")} onChange={(e) => uppdatera(index, del.nyckel, e.target.value)} className="rounded-xl" />}
+                {del.typ === "textarea" ? <p className="text-xs text-muted-foreground">{LANKTIPS}</p> : null}
               </div>;
             })}
           </div>

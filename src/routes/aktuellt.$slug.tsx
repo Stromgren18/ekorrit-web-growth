@@ -4,6 +4,8 @@ import { ArrowLeft, Calendar } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { ArtikelCard, CtaSection } from "@/components/site/Sections";
+import { TextMedLankar } from "@/components/site/TextMedLankar";
+import { utanLankar } from "@/lib/content/lankar";
 import { aktuelltQuery } from "@/lib/content/aktuellt";
 import type { Artikel } from "@/content/aktuellt";
 
@@ -30,9 +32,9 @@ export const Route = createFileRoute("/aktuellt/$slug")({
     return {
       meta: [
         { title },
-        { name: "description", content: artikel.excerpt },
+        { name: "description", content: utanLankar(artikel.excerpt) },
         { property: "og:title", content: title },
-        { property: "og:description", content: artikel.excerpt },
+        { property: "og:description", content: utanLankar(artikel.excerpt) },
         { property: "og:type", content: "article" },
         { property: "og:url", content: `https://ekorrit.frilansnorr.se/aktuellt/${params.slug}` },
         { name: "twitter:card", content: "summary_large_image" },
@@ -45,7 +47,7 @@ export const Route = createFileRoute("/aktuellt/$slug")({
             "@context": "https://schema.org",
             "@type": "Article",
             headline: artikel.title,
-            description: artikel.excerpt,
+            description: utanLankar(artikel.excerpt),
             datePublished: artikel.published_at,
             articleSection: artikel.category,
             author: { "@type": "Organization", name: "Ekorrit AB" },
@@ -117,7 +119,9 @@ function ArtikelPage() {
         </div>
 
         <h1 className="mt-4 text-3xl leading-tight text-balance md:text-4xl">{artikel.title}</h1>
-        <p className="mt-4 text-lg leading-relaxed text-muted-foreground">{artikel.excerpt}</p>
+        <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
+          <TextMedLankar text={artikel.excerpt} />
+        </p>
 
         <img
           src={artikel.image_url}
@@ -130,7 +134,9 @@ function ArtikelPage() {
 
         <div className="prose-sv mt-10 space-y-5 text-base leading-relaxed">
           {stycken.map((stycke, i) => (
-            <p key={i}>{stycke}</p>
+            <p key={i} className="whitespace-pre-line">
+              <TextMedLankar text={stycke} />
+            </p>
           ))}
         </div>
       </article>

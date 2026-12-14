@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { utanLankar } from "@/lib/content/lankar";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Download, FileText } from "lucide-react";
 
@@ -66,7 +67,7 @@ function DokumentPage() {
                         <FileText className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
                         <span className="flex-1">
                           <span className="block font-medium">{d.title}</span>
-                          <span className="mt-1 block text-sm text-muted-foreground">{d.description}</span>
+                          <span className="mt-1 block text-sm text-muted-foreground">{utanLankar(d.description)}</span>
                         </span>
                         <Download className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
                       </a>

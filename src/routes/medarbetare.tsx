@@ -3,6 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { Mail, Phone } from "lucide-react";
 
 import { CtaSection, SectionHeading } from "@/components/site/Sections";
+import { TextMedLankar } from "@/components/site/TextMedLankar";
 import { SIDOR, type HeroSida } from "@/content/sidor";
 import { medarbetareQuery } from "@/lib/content/medarbetare";
 import { useSida } from "@/lib/content/sidor";
@@ -71,7 +72,9 @@ function MedarbetarePage() {
                     {person.role}
                   </p>
                   <h2 className="mt-2 text-2xl leading-tight">{person.name}</h2>
-                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{person.bio}</p>
+                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                    <TextMedLankar text={person.bio} />
+                  </p>
                   {person.email || person.phone ? (
                     <div className="mt-4 flex flex-col gap-2 text-sm">
                       {person.email ? (

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useSite } from "@/lib/content/site";
 import type { Artikel } from "@/content/aktuellt";
+import { utanLankar } from "@/lib/content/lankar";
 
 const icons = [ShieldCheck, BadgeCheck, Award, Star] as const;
 
@@ -115,7 +116,7 @@ export function ArtikelCard({ artikel }: { artikel: Artikel }) {
             </time>
           </div>
           <h3 className="mt-3 text-lg leading-snug text-balance">{artikel.title}</h3>
-          <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">{artikel.excerpt}</p>
+          <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">{utanLankar(artikel.excerpt)}</p>
         </CardContent>
       </Link>
     </Card>

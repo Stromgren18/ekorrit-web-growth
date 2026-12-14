@@ -4,6 +4,8 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 
 import { Button } from "@/components/ui/button";
 import { CtaSection } from "@/components/site/Sections";
+import { TextMedLankar } from "@/components/site/TextMedLankar";
+import { utanLankar } from "@/lib/content/lankar";
 import { kundreferenserQuery } from "@/lib/content/kundreferenser";
 import { caseSlug } from "@/content/kundreferenser";
 
@@ -21,7 +23,7 @@ export const Route = createFileRoute("/kundreferenser/$slug")({
     const rader = await context.queryClient.ensureQueryData(kundreferenserQuery());
     const c = rader.find((r) => caseSlug(r) === params.slug);
     if (!c) throw notFound();
-    return { title: c.company_name, excerpt: c.excerpt ?? c.quote, image: c.image_url };
+    return { title: c.company_name, excerpt: utanLankar(c.excerpt ?? c.quote), image: c.image_url };
   },
   head: ({ params, loaderData }) => {
     const title = loaderData ? `${loaderData.title} – kundcase | Ekorrit AB` : "Kundcase | Ekorrit AB";
@@ -64,7 +66,9 @@ function Stycken({ text }: { text: string }) {
   return (
     <>
       {text.split(/\n\s*\n/).map((p, i) => (
-        <p key={i} className="mt-3 leading-relaxed text-muted-foreground">{p}</p>
+        <p key={i} className="mt-3 leading-relaxed text-muted-foreground">
+          <TextMedLankar text={p} />
+        </p>
       ))}
     </>
   );
@@ -97,7 +101,9 @@ function CasePage() {
             Kundcase{c.industry ? ` · ${c.industry}` : ""}
           </p>
           <h1 className="mt-3 max-w-3xl text-4xl leading-tight text-balance md:text-5xl">{c.company_name}</h1>
-          {c.excerpt ? <p className="mt-4 max-w-2xl text-lg text-primary-foreground/85">{c.excerpt}</p> : null}
+          {c.excerpt ? <p className="mt-4 max-w-2xl text-lg text-primary-foreground/85">
+              <TextMedLankar text={c.excerpt} ton="arv" />
+            </p> : null}
         </div>
       </section>
 
@@ -165,7 +171,7 @@ function CasePage() {
                 <Link key={f.id} to="/kundreferenser/$slug" params={{ slug: caseSlug(f) }} className="rounded-2xl border border-border/70 bg-card p-6 shadow-sm transition-shadow hover:shadow-lg">
                   <span className="text-xs font-semibold text-primary">{f.industry}</span>
                   <h3 className="mt-2 text-lg">{f.company_name}</h3>
-                  <p className="mt-2 line-clamp-3 text-sm text-muted-foreground">{f.excerpt ?? f.quote}</p>
+                  <p className="mt-2 line-clamp-3 text-sm text-muted-foreground">{utanLankar(f.excerpt ?? f.quote)}</p>
                 </Link>
               ))}
             </div>

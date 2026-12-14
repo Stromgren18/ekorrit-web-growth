@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import type { SidAvsnitt, SidGalleribild } from "@/content/sidor";
+import { TextMedLankar } from "@/components/site/TextMedLankar";
 import { medFast } from "@/lib/content/fastAvsnitt";
 
 const text = (varde: unknown) => (typeof varde === "string" ? varde.trim() : "");
@@ -46,7 +47,7 @@ export function ExtraAvsnitt({ avsnitt, fast }: { avsnitt: unknown; fast?: FastA
                 {text(a.title) ? <h2 className="text-3xl">{text(a.title)}</h2> : null}
                 {stycken.map((stycke, n) => (
                   <p key={n} className="mt-4 leading-relaxed text-muted-foreground">
-                    {stycke}
+                    <TextMedLankar text={stycke} />
                   </p>
                 ))}
               </div>

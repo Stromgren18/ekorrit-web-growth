@@ -6,6 +6,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { CtaSection, SectionHeading } from "@/components/site/Sections";
 import { kundreferenserQuery } from "@/lib/content/kundreferenser";
 import { caseSlug } from "@/content/kundreferenser";
+import { utanLankar } from "@/lib/content/lankar";
 import { useSida } from "@/lib/content/sidor";
 import { SIDOR, type HeroSida } from "@/content/sidor";
 
@@ -96,7 +97,7 @@ function KundreferenserPage() {
                         <MapPin className="size-3.5" aria-hidden /> {c.location}
                       </p>
                     ) : null}
-                    <p className="mt-3 flex-1 text-sm leading-relaxed text-muted-foreground">{c.excerpt ?? c.quote}</p>
+                    <p className="mt-3 flex-1 text-sm leading-relaxed text-muted-foreground">{utanLankar(c.excerpt ?? c.quote)}</p>
                     <span className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-primary">
                       Läs hela caset <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
                     </span>
