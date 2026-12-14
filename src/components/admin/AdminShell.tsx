@@ -1,14 +1,16 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
-import { ArrowLeft, LogOut } from "lucide-react";
+import { ArrowLeft, KeyRound, LogOut } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/site/Logo";
 import { SEKTIONER } from "@/lib/admin/sections";
 import { loggaUt } from "@/lib/admin/auth";
 import { useAdminNavigation } from "./AdminNavigation";
+import { BytLosenord } from "./BytLosenord";
 
 export function AdminShell({ children }: { children?: ReactNode }) {
+  const [byterLosenord, setByterLosenord] = useState(false);
   const { overview, confirmLeave } = useAdminNavigation();
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
@@ -44,6 +46,9 @@ export function AdminShell({ children }: { children?: ReactNode }) {
           ))}
         </nav>
         <div className="space-y-1 border-t border-border pt-3">
+          <Button type="button" variant="ghost" onClick={() => setByterLosenord(true)} className="flex w-full items-center justify-start gap-2 rounded-xl px-3 py-2 text-sm text-muted-foreground hover:bg-secondary">
+            <KeyRound className="size-4" aria-hidden /> Byt lösenord
+          </Button>
           <Link
             to="/"
             className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-muted-foreground hover:bg-secondary"
@@ -73,6 +78,9 @@ export function AdminShell({ children }: { children?: ReactNode }) {
         </header>
 
         <nav aria-label="Admin-sektioner (mobil)" className="flex gap-1 overflow-x-auto border-b border-border bg-card px-3 py-2 md:hidden">
+          <Button type="button" variant="ghost" size="sm" onClick={() => setByterLosenord(true)} className="shrink-0 rounded-full text-xs">
+            <KeyRound className="size-4" aria-hidden /> Byt lösenord
+          </Button>
           {SEKTIONER.map((s) => (
             <Link
               key={s.nyckel}
@@ -93,6 +101,7 @@ export function AdminShell({ children }: { children?: ReactNode }) {
           <Outlet />
         </main>
       </div>
+      {byterLosenord ? <BytLosenord onStang={() => setByterLosenord(false)} /> : null}
     </div>
   );
 }

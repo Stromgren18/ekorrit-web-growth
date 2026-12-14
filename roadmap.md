@@ -1,5 +1,10 @@
 # Ekorrit AB – roadmap
 
+## Byt lösenord i admin
+- [x] Lägg till dialog för nuvarande och nytt lösenord på dator och mobil
+- [x] Använd befintlig Supabase-inloggning och visa tydliga fel utan att lämna pågående redigering
+- [x] Testa lösenordsregler och kontrollera att sidan bygger
+
 ## Dra-och-släpp i admin
 - [x] Sortera medarbetare, dokument, tjänster och frågor & svar med draghandtag
 - [x] Spara ordningen till befintlig Supabase eller demoläget och uppdatera sajten
