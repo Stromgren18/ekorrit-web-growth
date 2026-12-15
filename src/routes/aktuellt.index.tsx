@@ -74,7 +74,7 @@ function AktuelltPage() {
           {filtrerade.length === 0 ? (
             <p className="text-center text-muted-foreground">Inga artiklar i den här kategorin just nu.</p>
           ) : (
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
               {filtrerade.map((artikel) => (
                 <ArtikelCard key={artikel.id} artikel={artikel} />
               ))}
