@@ -78,7 +78,7 @@ function Index() {
   const { data: referenser } = useSuspenseQuery(kundreferenserQuery());
   const { data: tjansterLista } = useSuspenseQuery(tjansterQuery());
 
-  const senaste = allaArtiklar.slice(0, 3);
+  const senaste = allaArtiklar.slice(0, 4);
   const featured = referenser.filter((r) => r.is_featured);
 
   return (
@@ -272,7 +272,7 @@ function Index() {
               <Link to="/aktuellt">Se allt</Link>
             </Button>
           </div>
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
+          <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
             {senaste.map((artikel) => (
               <ArtikelCard key={artikel.id} artikel={artikel} />
             ))}
