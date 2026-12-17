@@ -17,6 +17,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { CookieBanner, oppnaCookieinstallningar } from "@/components/site/CookieBanner";
+import { siteQuery } from "@/lib/content/site";
 import consentDefaults from "../lib/consent-defaults.js?raw";
 import { lasPublikConfig } from "@/integrations/supabase/client";
 import {
@@ -94,6 +95,11 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  // Sidhuvud och sidfot läser företagsuppgifterna på varje sida – hämta dem
+  // här så att ingen sida visas utan dem först.
+  loader: async ({ context }) => {
+    await context.queryClient.ensureQueryData(siteQuery());
+  },
   head: () => ({
     meta: [
       { charSet: "utf-8" },
