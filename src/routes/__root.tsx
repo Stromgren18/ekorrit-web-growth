@@ -146,8 +146,8 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
-        <div id="sajt-rot">{children}</div>
         <CookieBanner />
+        <div id="sajt-rot">{children}</div>
         <Scripts />
       </body>
     </html>

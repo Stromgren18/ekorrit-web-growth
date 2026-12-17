@@ -72,7 +72,7 @@ export function CookieBanner() {
     const tidigareOverflow = document.documentElement.style.overflow;
     sajt?.setAttribute("inert", "");
     document.documentElement.style.overflow = "hidden";
-    rutaRef.current?.querySelector<HTMLElement>("button, a[href]")?.focus();
+    rutaRef.current?.querySelector<HTMLElement>("button, a[href]")?.focus({ preventScroll: true });
     return () => {
       sajt?.removeAttribute("inert");
       document.documentElement.style.overflow = tidigareOverflow;
@@ -116,10 +116,10 @@ export function CookieBanner() {
     if (!forsta || !sista) return;
     if (event.shiftKey && document.activeElement === forsta) {
       event.preventDefault();
-      sista.focus();
+      sista.focus({ preventScroll: true });
     } else if (!event.shiftKey && document.activeElement === sista) {
       event.preventDefault();
-      forsta.focus();
+      forsta.focus({ preventScroll: true });
     }
   };
 
