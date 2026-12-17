@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { CtaSection, SectionHeading } from "@/components/site/Sections";
 import { tjansterQuery } from "@/lib/content/tjanster";
-import { useSida } from "@/lib/content/sidor";
+import { sidaQuery, useSida } from "@/lib/content/sidor";
 import { SIDOR, type HeroSida } from "@/content/sidor";
 
 const TJANSTER_FALLBACK = SIDOR["tjanster"] as unknown as HeroSida;
@@ -16,6 +16,13 @@ const DESCRIPTION =
   "Bokföring, bokslut, lönehantering, budget och rådgivning med personlig kontakt för företag i Jämtland och hela Sverige.";
 
 export const Route = createFileRoute("/tjanster/")({
+  // Hämtas före rendering så att sidan kommer hel, inte sidfoten först.
+  loader: async ({ context }) => {
+    await Promise.all([
+      context.queryClient.ensureQueryData(tjansterQuery()),
+      context.queryClient.ensureQueryData(sidaQuery("tjanster")),
+    ]);
+  },
   head: () => ({
     meta: [
       { title: TITLE },

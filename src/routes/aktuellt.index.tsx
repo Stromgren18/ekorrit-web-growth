@@ -5,7 +5,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArtikelCard, CtaSection, SectionHeading } from "@/components/site/Sections";
 import { AKTUELLT_KATEGORIER } from "@/content/aktuellt";
 import { aktuelltQuery } from "@/lib/content/aktuellt";
-import { useSida } from "@/lib/content/sidor";
+import { sidaQuery, useSida } from "@/lib/content/sidor";
 import { SIDOR, type HeroSida } from "@/content/sidor";
 import { cn } from "@/lib/utils";
 
@@ -16,6 +16,13 @@ const DESCRIPTION =
   "Aktuellt om skatt, bokslut, budget, löner och rådgivning från den personliga jämtländska redovisningsbyrån Ekorrit.";
 
 export const Route = createFileRoute("/aktuellt/")({
+  // Hämtas före rendering så att sidan kommer hel, inte sidfoten först.
+  loader: async ({ context }) => {
+    await Promise.all([
+      context.queryClient.ensureQueryData(aktuelltQuery()),
+      context.queryClient.ensureQueryData(sidaQuery("aktuellt")),
+    ]);
+  },
   head: () => ({
     meta: [
       { title: TITLE },

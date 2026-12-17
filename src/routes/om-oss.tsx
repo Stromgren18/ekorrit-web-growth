@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { CtaSection, SectionHeading, TrustBar } from "@/components/site/Sections";
 import { ExtraAvsnitt, Fotogalleri } from "@/components/site/SidBilder";
 import { TextMedLankar } from "@/components/site/TextMedLankar";
-import { useSida } from "@/lib/content/sidor";
+import { sidaQuery, useSida } from "@/lib/content/sidor";
 import { SIDOR, type OmOssSida } from "@/content/sidor";
 
 const OM_FALLBACK = SIDOR["om-oss"] as unknown as OmOssSida;
@@ -13,6 +13,12 @@ const DESCRIPTION =
   "Ekorrit är en privatägd, lokalt förankrad redovisningsbyrå med fem auktoriserade konsulter och kunder i hela Sverige.";
 
 export const Route = createFileRoute("/om-oss")({
+  // Hämtas före rendering så att sidan kommer hel, inte sidfoten först.
+  loader: async ({ context }) => {
+    await Promise.all([
+      context.queryClient.ensureQueryData(sidaQuery("om-oss")),
+    ]);
+  },
   head: () => ({
     meta: [
       { title: TITLE },

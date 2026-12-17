@@ -14,7 +14,7 @@ import { TextMedLankar } from "@/components/site/TextMedLankar";
 import { CtaSection, SectionHeading } from "@/components/site/Sections";
 import { FAQ_KATEGORIER } from "@/content/faq";
 import { faqQuery } from "@/lib/content/faq";
-import { useSida } from "@/lib/content/sidor";
+import { sidaQuery, useSida } from "@/lib/content/sidor";
 import { SIDOR, type HeroSida } from "@/content/sidor";
 
 const FAQ_FALLBACK = SIDOR["faq"] as unknown as HeroSida;
@@ -24,6 +24,13 @@ const DESCRIPTION =
   "Vanliga frågor om personlig redovisning, distanssamarbete, bokföring, löner och bokslut hos Ekorrit AB.";
 
 export const Route = createFileRoute("/faq")({
+  // Hämtas före rendering så att sidan kommer hel, inte sidfoten först.
+  loader: async ({ context }) => {
+    await Promise.all([
+      context.queryClient.ensureQueryData(faqQuery()),
+      context.queryClient.ensureQueryData(sidaQuery("faq")),
+    ]);
+  },
   head: () => ({
     meta: [
       { title: TITLE },

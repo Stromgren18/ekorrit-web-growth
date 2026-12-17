@@ -7,7 +7,7 @@ import { CtaSection, SectionHeading } from "@/components/site/Sections";
 import { kundreferenserQuery } from "@/lib/content/kundreferenser";
 import { caseSlug } from "@/content/kundreferenser";
 import { utanLankar } from "@/lib/content/lankar";
-import { useSida } from "@/lib/content/sidor";
+import { sidaQuery, useSida } from "@/lib/content/sidor";
 import { SIDOR, type HeroSida } from "@/content/sidor";
 
 const KR_FALLBACK = SIDOR["kundreferenser"] as unknown as HeroSida;
@@ -17,7 +17,12 @@ const DESCRIPTION =
   "Se hur Ekorrit AB hjälper företag i Strömsund, Östersund och Jämtland med bokföring, löner, bokslut och rådgivning.";
 
 export const Route = createFileRoute("/kundreferenser/")({
-  loader: ({ context }) => context.queryClient.ensureQueryData(kundreferenserQuery()),
+  loader: async ({ context }) => {
+    await Promise.all([
+      context.queryClient.ensureQueryData(kundreferenserQuery()),
+      context.queryClient.ensureQueryData(sidaQuery("kundreferenser")),
+    ]);
+  },
   head: () => ({
     meta: [
       { title: TITLE },

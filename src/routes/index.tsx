@@ -18,7 +18,7 @@ import { caseSlug } from "@/content/kundreferenser";
 import { VISA_KUNDREFERENSER } from "@/content/site";
 import { medarbetareQuery } from "@/lib/content/medarbetare";
 import { tjansterQuery } from "@/lib/content/tjanster";
-import { useSida } from "@/lib/content/sidor";
+import { sidaQuery, useSida } from "@/lib/content/sidor";
 import { siteQuery } from "@/lib/content/site";
 import { demoStore, type SiteContent } from "@/lib/demoStore";
 import { SIDOR, type HemSida } from "@/content/sidor";
@@ -31,7 +31,15 @@ const DESCRIPTION =
 
 export const Route = createFileRoute("/")({
   loader: async ({ context }) => {
-    const site = await context.queryClient.ensureQueryData(siteQuery());
+    // Allt hämtas före rendering så att sidan kommer hel, inte sidfoten först.
+    const [site] = await Promise.all([
+      context.queryClient.ensureQueryData(siteQuery()),
+      context.queryClient.ensureQueryData(sidaQuery("hem")),
+      context.queryClient.ensureQueryData(aktuelltQuery()),
+      context.queryClient.ensureQueryData(kundreferenserQuery()),
+      context.queryClient.ensureQueryData(tjansterQuery()),
+      context.queryClient.ensureQueryData(medarbetareQuery()),
+    ]);
     return { site };
   },
   head: ({ loaderData }) => {

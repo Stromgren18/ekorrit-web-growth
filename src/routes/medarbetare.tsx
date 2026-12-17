@@ -6,7 +6,7 @@ import { CtaSection, SectionHeading } from "@/components/site/Sections";
 import { TextMedLankar } from "@/components/site/TextMedLankar";
 import { SIDOR, type HeroSida } from "@/content/sidor";
 import { medarbetareQuery } from "@/lib/content/medarbetare";
-import { useSida } from "@/lib/content/sidor";
+import { sidaQuery, useSida } from "@/lib/content/sidor";
 
 const FALLBACK = SIDOR["medarbetare"] as unknown as HeroSida;
 const TITLE = "Medarbetare – möt teamet på Ekorrit AB";
@@ -14,6 +14,13 @@ const DESCRIPTION =
   "Möt redovisningskonsulterna på Ekorrit AB i Strömsund och Östersund. Personliga kontakter inom redovisning, lön och rådgivning.";
 
 export const Route = createFileRoute("/medarbetare")({
+  // Hämtas före rendering så att sidan kommer hel, inte sidfoten först.
+  loader: async ({ context }) => {
+    await Promise.all([
+      context.queryClient.ensureQueryData(medarbetareQuery()),
+      context.queryClient.ensureQueryData(sidaQuery("medarbetare")),
+    ]);
+  },
   head: () => ({
     meta: [
       { title: TITLE },

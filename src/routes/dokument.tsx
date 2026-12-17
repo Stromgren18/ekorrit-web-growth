@@ -5,7 +5,7 @@ import { Download, FileText } from "lucide-react";
 
 import { CtaSection, SectionHeading } from "@/components/site/Sections";
 import { dokumentQuery } from "@/lib/content/dokument";
-import { useSida } from "@/lib/content/sidor";
+import { sidaQuery, useSida } from "@/lib/content/sidor";
 import { SIDOR, type HeroSida } from "@/content/sidor";
 
 const DOK_FALLBACK = SIDOR["dokument"] as unknown as HeroSida;
@@ -15,6 +15,13 @@ const DESCRIPTION =
   "Ladda ner blanketter, checklistor och mallar för samarbetet med Ekorrit – personlig redovisningsbyrå för företag i hela Sverige.";
 
 export const Route = createFileRoute("/dokument")({
+  // Hämtas före rendering så att sidan kommer hel, inte sidfoten först.
+  loader: async ({ context }) => {
+    await Promise.all([
+      context.queryClient.ensureQueryData(dokumentQuery()),
+      context.queryClient.ensureQueryData(sidaQuery("dokument")),
+    ]);
+  },
   head: () => ({
     meta: [
       { title: TITLE },

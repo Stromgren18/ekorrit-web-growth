@@ -19,7 +19,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { SectionHeading } from "@/components/site/Sections";
 import { siteQuery, useSite } from "@/lib/content/site";
-import { useSida } from "@/lib/content/sidor";
+import { sidaQuery, useSida } from "@/lib/content/sidor";
 import { SIDOR, type HeroSida } from "@/content/sidor";
 import { demoStore, type SiteContent } from "@/lib/demoStore";
 
@@ -34,7 +34,10 @@ const DESCRIPTION =
 
 export const Route = createFileRoute("/kontakt")({
   loader: async ({ context }) => {
-    const site = await context.queryClient.ensureQueryData(siteQuery());
+    const [site] = await Promise.all([
+      context.queryClient.ensureQueryData(siteQuery()),
+      context.queryClient.ensureQueryData(sidaQuery("kontakt")),
+    ]);
     return { site };
   },
   head: ({ loaderData }) => {
