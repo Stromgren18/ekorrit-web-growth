@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 
 import { Switch } from "@/components/ui/switch";
 import { needsAnswer, onConsentChange, readChoice, saveChoices, type Purpose } from "@/lib/consent";
+import { arLankforhandsvisning } from "@/lib/linkPreview";
 
 const ANDAMAL: Purpose[] = ["analytics"];
 const OPPNA_HANDELSE = "oppna-cookieinstallningar";
@@ -41,6 +42,9 @@ export function CookieBanner() {
   };
 
   useEffect(() => {
+    // The banner starts hidden during SSR. Preview crawlers keep it hidden;
+    // no consent is saved and tracking permissions remain unchanged.
+    if (arLankforhandsvisning(navigator.userAgent)) return;
     let aktiv = true;
     const kontrollera = () => {
       void needsAnswer(ANDAMAL).then((behovs) => {
