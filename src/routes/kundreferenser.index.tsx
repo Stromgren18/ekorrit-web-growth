@@ -1,3 +1,4 @@
+import { STANDARD_DELNINGSBILD } from "@/lib/content/delningsbild";
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, MapPin, Quote } from "lucide-react";
@@ -11,7 +12,7 @@ import { sidaQuery, useSida } from "@/lib/content/sidor";
 import { SIDOR, type HeroSida } from "@/content/sidor";
 
 const KR_FALLBACK = SIDOR["kundreferenser"] as unknown as HeroSida;
-const URL = "https://ekorrit.frilansnorr.se/kundreferenser";
+const URL = "https://ekorrit.se/kundreferenser";
 const TITLE = "Kundcase & referenser – redovisning i Jämtland | Ekorrit AB";
 const DESCRIPTION =
   "Se hur Ekorrit AB hjälper företag i Strömsund, Östersund och Jämtland med bokföring, löner, bokslut och rådgivning.";
@@ -32,6 +33,7 @@ export const Route = createFileRoute("/kundreferenser/")({
       { property: "og:type", content: "website" },
       { property: "og:url", content: URL },
       { name: "twitter:card", content: "summary_large_image" },
+        ...STANDARD_DELNINGSBILD,
     ],
     links: [{ rel: "canonical", href: URL }],
   }),

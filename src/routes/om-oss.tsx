@@ -1,3 +1,4 @@
+import { STANDARD_DELNINGSBILD } from "@/lib/content/delningsbild";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { CtaSection, SectionHeading, TrustBar } from "@/components/site/Sections";
@@ -26,10 +27,11 @@ export const Route = createFileRoute("/om-oss")({
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESCRIPTION },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://ekorrit.frilansnorr.se/om-oss" },
+      { property: "og:url", content: "https://ekorrit.se/om-oss" },
       { name: "twitter:card", content: "summary_large_image" },
+        ...STANDARD_DELNINGSBILD,
     ],
-    links: [{ rel: "canonical", href: "https://ekorrit.frilansnorr.se/om-oss" }],
+    links: [{ rel: "canonical", href: "https://ekorrit.se/om-oss" }],
   }),
   component: OmOssPage,
 });

@@ -1,3 +1,4 @@
+import { STANDARD_DELNINGSBILD } from "@/lib/content/delningsbild";
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Mail, Phone } from "lucide-react";
@@ -28,9 +29,11 @@ export const Route = createFileRoute("/medarbetare")({
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESCRIPTION },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://ekorrit.se/medarbetare" },
       { name: "twitter:card", content: "summary_large_image" },
+        ...STANDARD_DELNINGSBILD,
     ],
-    links: [{ rel: "canonical", href: "https://ekorrit.frilansnorr.se/medarbetare" }],
+    links: [{ rel: "canonical", href: "https://ekorrit.se/medarbetare" }],
   }),
   component: MedarbetarePage,
 });

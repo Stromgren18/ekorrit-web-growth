@@ -1,3 +1,4 @@
+import { STANDARD_DELNINGSBILD } from "@/lib/content/delningsbild";
 import { createFileRoute, Link, notFound, type ErrorComponentProps } from "@tanstack/react-router";
 import { ArrowLeft, MapPin, Quote } from "lucide-react";
 import { useSuspenseQuery } from "@tanstack/react-query";
@@ -9,7 +10,7 @@ import { utanLankar } from "@/lib/content/lankar";
 import { kundreferenserQuery } from "@/lib/content/kundreferenser";
 import { caseSlug } from "@/content/kundreferenser";
 
-const BAS = "https://ekorrit.frilansnorr.se/kundreferenser";
+const BAS = "https://ekorrit.se/kundreferenser";
 
 const TJANST_LANK: Record<string, string> = {
   Bokföring: "bokforing",
@@ -39,7 +40,7 @@ export const Route = createFileRoute("/kundreferenser/$slug")({
         { property: "og:type", content: "article" },
         { property: "og:url", content: url },
         { name: "twitter:card", content: "summary_large_image" },
-        ...(img ? [{ property: "og:image", content: img }, { name: "twitter:image", content: img }] : []),
+        ...(img ? [{ property: "og:image", content: img }, { name: "twitter:image", content: img }] : STANDARD_DELNINGSBILD),
         ...(loaderData ? [] : [{ name: "robots", content: "noindex" }]),
       ],
       links: [{ rel: "canonical", href: url }],

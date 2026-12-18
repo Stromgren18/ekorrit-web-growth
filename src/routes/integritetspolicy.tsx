@@ -1,3 +1,4 @@
+import { STANDARD_DELNINGSBILD } from "@/lib/content/delningsbild";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { site } from "@/content/site";
@@ -14,10 +15,11 @@ export const Route = createFileRoute("/integritetspolicy")({
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESCRIPTION },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://ekorrit.frilansnorr.se/integritetspolicy" },
+      { property: "og:url", content: "https://ekorrit.se/integritetspolicy" },
       { name: "twitter:card", content: "summary_large_image" },
+        ...STANDARD_DELNINGSBILD,
     ],
-    links: [{ rel: "canonical", href: "https://ekorrit.frilansnorr.se/integritetspolicy" }],
+    links: [{ rel: "canonical", href: "https://ekorrit.se/integritetspolicy" }],
   }),
   component: IntegritetspolicyPage,
 });

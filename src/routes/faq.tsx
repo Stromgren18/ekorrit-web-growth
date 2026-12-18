@@ -1,3 +1,4 @@
+import { STANDARD_DELNINGSBILD } from "@/lib/content/delningsbild";
 import { createFileRoute } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -38,10 +39,11 @@ export const Route = createFileRoute("/faq")({
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESCRIPTION },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://ekorrit.frilansnorr.se/faq" },
+      { property: "og:url", content: "https://ekorrit.se/faq" },
       { name: "twitter:card", content: "summary_large_image" },
+        ...STANDARD_DELNINGSBILD,
     ],
-    links: [{ rel: "canonical", href: "https://ekorrit.frilansnorr.se/faq" }],
+    links: [{ rel: "canonical", href: "https://ekorrit.se/faq" }],
   }),
   component: FaqPage,
 });

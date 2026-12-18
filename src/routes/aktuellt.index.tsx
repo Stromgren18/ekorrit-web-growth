@@ -1,3 +1,4 @@
+import { STANDARD_DELNINGSBILD } from "@/lib/content/delningsbild";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
@@ -30,10 +31,11 @@ export const Route = createFileRoute("/aktuellt/")({
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESCRIPTION },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://ekorrit.frilansnorr.se/aktuellt" },
+      { property: "og:url", content: "https://ekorrit.se/aktuellt" },
       { name: "twitter:card", content: "summary_large_image" },
+        ...STANDARD_DELNINGSBILD,
     ],
-    links: [{ rel: "canonical", href: "https://ekorrit.frilansnorr.se/aktuellt" }],
+    links: [{ rel: "canonical", href: "https://ekorrit.se/aktuellt" }],
   }),
   component: AktuelltPage,
 });

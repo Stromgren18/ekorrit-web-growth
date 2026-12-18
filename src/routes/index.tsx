@@ -1,3 +1,4 @@
+import { STANDARD_DELNINGSBILD } from "@/lib/content/delningsbild";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowRight, Calculator, FileText, Landmark, Quote, Users } from "lucide-react";
@@ -51,10 +52,11 @@ export const Route = createFileRoute("/")({
         { property: "og:title", content: TITLE },
         { property: "og:description", content: DESCRIPTION },
         { property: "og:type", content: "website" },
-        { property: "og:url", content: "https://ekorrit.frilansnorr.se/" },
+        { property: "og:url", content: "https://ekorrit.se/" },
         { name: "twitter:card", content: "summary_large_image" },
+        ...STANDARD_DELNINGSBILD,
       ],
-      links: [{ rel: "canonical", href: "https://ekorrit.frilansnorr.se/" }],
+      links: [{ rel: "canonical", href: "https://ekorrit.se/" }],
       scripts: [
         {
           type: "application/ld+json",

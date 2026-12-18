@@ -1,3 +1,5 @@
+import { STANDARD_DELNINGSBILD } from "@/lib/content/delningsbild";
+
 export const localPages = {
   stromsund: {
     city: "Strömsund",
@@ -39,7 +41,7 @@ export type LocalCity = keyof typeof localPages;
 
 export function localPageHead(city: LocalCity) {
   const page = localPages[city];
-  const url = `https://ekorrit.frilansnorr.se${page.path}`;
+  const url = `https://ekorrit.se${page.path}`;
   return {
     meta: [
       { title: page.title },
@@ -49,6 +51,7 @@ export function localPageHead(city: LocalCity) {
       { property: "og:type", content: "website" },
       { property: "og:url", content: url },
       { name: "twitter:card", content: "summary_large_image" },
+      ...STANDARD_DELNINGSBILD,
     ],
     links: [{ rel: "canonical", href: url }],
   };

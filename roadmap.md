@@ -84,3 +84,9 @@
 ## Klickbara länkar i texter
 - [x] Webbadresser och [Länktext](adress) blir klickbara i Aktuellt, Om oss, Frågor & svar, Tjänster, Medarbetare och Kundreferenser
 - [x] Hjälprad om länkar under textrutorna i admin
+
+## Delningsbild
+- [x] Anpassa aktuell teamfoto till 1200 × 630 utan att ändra startsidans bild
+- [x] Lägg till standardbild på publika sidor och behåll befintliga kundcasebilder
+- [x] Använd ekorrit.se i sidornas delningsadresser
+- [x] Kontrollera sidornas delningsuppgifter och att ändringarna bygger

@@ -1,3 +1,4 @@
+import { STANDARD_DELNINGSBILD } from "@/lib/content/delningsbild";
 import { createFileRoute } from "@tanstack/react-router";
 import { utanLankar } from "@/lib/content/lankar";
 import { useSuspenseQuery } from "@tanstack/react-query";
@@ -29,10 +30,11 @@ export const Route = createFileRoute("/dokument")({
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESCRIPTION },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://ekorrit.frilansnorr.se/dokument" },
+      { property: "og:url", content: "https://ekorrit.se/dokument" },
       { name: "twitter:card", content: "summary_large_image" },
+        ...STANDARD_DELNINGSBILD,
     ],
-    links: [{ rel: "canonical", href: "https://ekorrit.frilansnorr.se/dokument" }],
+    links: [{ rel: "canonical", href: "https://ekorrit.se/dokument" }],
   }),
   component: DokumentPage,
 });
